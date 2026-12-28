@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ORTAK BOUTIQUE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="header">
+    <div class="brand">Ortak Boutique</div>
+    <button class="btn" id="open-modal-btn">+ Add Piece</button>
+  </header>
+
+  <main class="container">
+    <div class="filters">
+      <button class="filter-btn active" data-filter="All">All</button>
+      <button class="filter-btn" data-filter="Jackets">Jackets</button>
+      <button class="filter-btn" data-filter="Tops">Tops</button>
+      <button class="filter-btn" data-filter="Sets">Sets</button>
+    </div>
+
+    <div id="status-msg" style="margin-bottom: 1rem; color: #7D7166; font-size: 0.9rem;"></div>
+    <section class="grid" id="products-grid"></section>
+  </main>
+
+  <!-- Add / Edit Modal -->
+  <div class="modal" id="product-modal">
+    <div class="modal-box">
+      <h2 id="modal-title">Add / Edit Product</h2>
+      <form id="product-form">
+        <div class="field">
+          <label>Product ID (e.g. PROD-01)</label>
+          <input type="text" id="prod-id" required placeholder="PROD-01" />
+        </div>
+        <div class="field">
+          <label>Name</label>
+          <input type="text" id="prod-name" required placeholder="Turkish Tweed Jacket" />
+        </div>
+        <div class="field">
+          <label>Category</label>
+          <select id="prod-category">
+            <option value="Jackets">Jackets</option>
+            <option value="Tops">Tops</option>
+            <option value="Sets">Sets</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Price (EGP)</label>
+          <input type="number" id="prod-price" required placeholder="2800" />
+        </div>
+        <div class="field">
+          <label>Description</label>
+          <textarea id="prod-desc" rows="2" placeholder="One Size — curated from Turkey"></textarea>
+        </div>
+        <div class="field">
+          <label>Product Image (Uploads to Cloudflare R2)</label>
+          <input type="file" id="prod-image" accept="image/*" />
+        </div>
+        <div style="display:flex; gap:0.5rem; margin-top:1.25rem;">
+          <button type="submit" class="btn" id="save-btn">Save</button>
+          <button type="button" class="btn btn-outline" id="close-modal-btn">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
