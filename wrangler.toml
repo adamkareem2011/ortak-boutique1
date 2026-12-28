@@ -1,3 +1,12 @@
-name = "ortak-boutique1"
+name = "ortakboutiqe1n"
 compatibility_date = "2026-12-21"
 pages_build_output_dir = "."
+
+[[d1_databases]]
+binding = "DB"
+database_name = "ortak"
+database_id = "fc1e77da-0a9a-4734-a139-9ba214bc6db1"
+
+[[r2_buckets]]
+binding = "BUCKET"
+bucket_name = "ortak"
