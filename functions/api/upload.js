@@ -18,8 +18,9 @@ export async function onRequestPost({ request, env }) {
       httpMetadata: { contentType: file.type }
     });
 
-    const publicBaseUrl = (env.R2_PUBLIC_URL || "").replace(/\/$/, "");
-    const imageUrl = publicBaseUrl ? `${publicBaseUrl}/${key}` : `/${key}`;
+    const base = env.R2_PUBLIC_URL || "https://pub-e02f83b89ec14253be39289f08b0291c.r2.dev";
+    const publicBaseUrl = base.replace(/\/$/, "");
+    const imageUrl = `${publicBaseUrl}/${key}`;
 
     return new Response(JSON.stringify({ success: true, key, url: imageUrl }), {
       headers: { "Content-Type": "application/json" }
