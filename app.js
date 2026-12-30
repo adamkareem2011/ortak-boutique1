@@ -7,6 +7,17 @@ const saveBtn = document.getElementById('save-btn');
 let allProducts = [];
 let currentFilter = 'All';
 
+function parseColors(raw) {
+  if (Array.isArray(raw)) return raw;
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
 function adminHeaders(extra = {}) {
   let pw = sessionStorage.getItem('admin-pw');
   if (!pw) {
@@ -40,15 +51,19 @@ function renderProducts() {
     return;
   }
 
-  grid.innerHTML = filtered.map(p => `
+  grid.innerHTML = filtered.map(p => {
+    const stock = p.stock ?? 10;
+    const colors = parseColors(p.colors);
+    return `
     <article class="card">
       <div class="card-img-wrap">
         ${p.image_url ? `<img src="${p.image_url}" alt="${p.name}" />` : `<span>${p.id}</span>`}
       </div>
       <div class="card-body">
-        <div class="card-category">${p.category} · ${p.size || 'One Size'}</div>
+        <div class="card-category">${p.category} · ${p.origin || 'Turkish'} · ${p.size || 'One Size'}</div>
         <h3 class="card-title">${p.name}</h3>
-        <div class="card-price">EGP ${Number(p.price).toLocaleString()}</div>
+        <div class="card-price">EGP ${Number(p.price).toLocaleString()} · <span style="font-size:0.85rem; color:#7D7166;">${stock > 0 ? `${stock} pcs` : 'Out of stock'}</span></div>
+        ${colors.length ? `<div style="font-size:0.78rem; color:#7D7166;">Colors: ${colors.join(', ')}</div>` : ''}
         <p style="font-size:0.8rem; color:#7D7166;">${p.description || ''}</p>
         <div class="card-actions">
           <button class="btn btn-outline" onclick="editProduct('${p.id}')">Edit</button>
@@ -56,7 +71,8 @@ function renderProducts() {
         </div>
       </div>
     </article>
-  `).join('');
+  `;
+  }).join('');
 }
 
 // Filters
@@ -72,6 +88,11 @@ document.querySelectorAll('.filter-btn').forEach(btn => {
 // Modal controls
 document.getElementById('open-modal-btn').addEventListener('click', () => {
   form.reset();
+  document.getElementById('prod-origin').value = 'Turkish';
+  document.getElementById('prod-stock').value = 10;
+  document.querySelectorAll('input[name="prod-color"]').forEach(cb => {
+    cb.checked = false;
+  });
   modal.classList.add('open');
 });
 document.getElementById('close-modal-btn').addEventListener('click', () => {
@@ -84,8 +105,16 @@ window.editProduct = (id) => {
   document.getElementById('prod-id').value = p.id;
   document.getElementById('prod-name').value = p.name;
   document.getElementById('prod-category').value = p.category || 'Jackets';
+  document.getElementById('prod-origin').value = p.origin || 'Turkish';
   document.getElementById('prod-price').value = p.price;
+  document.getElementById('prod-stock').value = p.stock ?? 10;
   document.getElementById('prod-desc').value = p.description || '';
+
+  const savedColors = parseColors(p.colors);
+  document.querySelectorAll('input[name="prod-color"]').forEach(cb => {
+    cb.checked = savedColors.includes(cb.value);
+  });
+
   modal.classList.add('open');
 };
 
@@ -131,11 +160,17 @@ form.addEventListener('submit', async (e) => {
       imageUrl = uploadData.url;
     }
 
+    const colors = Array.from(document.querySelectorAll('input[name="prod-color"]:checked'))
+      .map(cb => cb.value);
+
     const payload = {
       id,
       name: document.getElementById('prod-name').value.trim(),
       category: document.getElementById('prod-category').value,
+      origin: document.getElementById('prod-origin').value,
       price: Number(document.getElementById('prod-price').value),
+      stock: Math.max(0, Number(document.getElementById('prod-stock').value || 0)),
+      colors,
       size: 'One Size',
       description: document.getElementById('prod-desc').value.trim(),
       image_url: imageUrl
