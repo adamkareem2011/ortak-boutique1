@@ -4400,4 +4400,160 @@
     renderAllGrids();
     updateBadges();
     renderCartDrawer();
+
+    // =========================================================================
+    // LIVE CLOUDFLARE D1 + R2 CATALOG SYNC (ortakboutiqe1n.pages.dev)
+    // =========================================================================
+    const ORTAK_API_BASE =
+      window.location.hostname === 'ortakboutiqe1n.pages.dev'
+        ? ''
+        : 'https://ortakboutiqe1n.pages.dev';
+
+    function normalizeApiOrigin(rawOrigin, fallback = 'Turkey') {
+      const val = String(rawOrigin || '').trim().toLowerCase();
+      if (val === 'turkish' || val === 'turkey') return 'Turkey';
+      if (val === 'indian' || val === 'india') return 'India';
+      if (val === 'italian' || val === 'italy') return 'Italy';
+      if (val === 'chinese' || val === 'china') return 'China';
+      return fallback;
+    }
+
+    function normalizeApiCategory(rawCat, fallback = 'jackets') {
+      const val = String(rawCat || '').trim().toLowerCase();
+      if (val === 'jackets' || val === 'tops' || val === 'sets') return val;
+      return fallback;
+    }
+
+    function normalizeApiColors(rawColors, fallbackColors) {
+      let list = [];
+      if (Array.isArray(rawColors)) {
+        list = rawColors;
+      } else if (typeof rawColors === 'string' && rawColors.trim()) {
+        const trimmed = rawColors.trim();
+        if (trimmed.startsWith('[')) {
+          try {
+            const parsed = JSON.parse(trimmed);
+            if (Array.isArray(parsed)) list = parsed;
+          } catch (_) {
+            list = trimmed.split(',');
+          }
+        } else {
+          list = trimmed.split(',');
+        }
+      }
+
+      const presetMap = {};
+      PRESET_COLORS.forEach((c) => {
+        presetMap[c.name.toLowerCase()] = c;
+      });
+
+      const resolved = list
+        .map((item) => {
+          if (item && typeof item === 'object' && item.name) {
+            const match = presetMap[String(item.name).trim().toLowerCase()];
+            const hex =
+              typeof item.hex === 'string' && /^#[0-9a-fA-F]{6}$/.test(item.hex.trim())
+                ? item.hex.trim()
+                : match
+                ? match.hex
+                : '#231F1C';
+            return { name: String(item.name).trim(), hex };
+          }
+          const name = String(item || '').trim();
+          if (!name) return null;
+          const match = presetMap[name.toLowerCase()];
+          return match ? { name: match.name, hex: match.hex } : { name, hex: '#231F1C' };
+        })
+        .filter(Boolean);
+
+      return resolved.length > 0 ? resolved : fallbackColors;
+    }
+
+    function resolveApiImageUrl(rawUrl) {
+      const u = String(rawUrl || '').trim();
+      if (!u) return '';
+      if (/^(https?:\/\/|data:)/i.test(u)) return u;
+      if (u.startsWith('/')) return ORTAK_API_BASE + u;
+      return ORTAK_API_BASE + '/' + u;
+    }
+
+    async function syncLiveProductsFromAPI() {
+      try {
+        const res = await fetch(`${ORTAK_API_BASE}/api/products`, {
+          method: 'GET',
+          headers: { Accept: 'application/json' },
+          cache: 'no-store',
+        });
+        if (!res.ok) return;
+        const payload = await res.json();
+        const rows = Array.isArray(payload)
+          ? payload
+          : Array.isArray(payload && payload.products)
+          ? payload.products
+          : Array.isArray(payload && payload.results)
+          ? payload.results
+          : null;
+        if (!rows || rows.length === 0) return;
+
+        let changed = false;
+
+        rows.forEach((row) => {
+          const apiId = String(row.id || '').trim();
+          if (!apiId) return;
+
+          const existing = PRODUCTS.find(
+            (p) =>
+              p.slotId.toLowerCase() === apiId.toLowerCase() ||
+              p.id.toLowerCase() === apiId.toLowerCase()
+          );
+
+          const imgUrl = resolveApiImageUrl(row.image_url || row.imageUrl || row.image);
+          const parsedPrice = Number(row.price ?? row.priceEGP);
+          const parsedStock = Number(row.stock);
+
+          if (existing) {
+            if (row.name && String(row.name).trim()) existing.name = String(row.name).trim();
+            if (row.category) existing.category = normalizeApiCategory(row.category, existing.category);
+            if (row.origin) existing.origin = normalizeApiOrigin(row.origin, existing.origin);
+            if (!Number.isNaN(parsedPrice) && parsedPrice >= 0) existing.priceEGP = parsedPrice;
+            if (!Number.isNaN(parsedStock) && parsedStock >= 0) existing.stock = Math.floor(parsedStock);
+            if (row.description || row.desc) existing.desc = String(row.description || row.desc).trim();
+            if (row.colors) existing.colors = normalizeApiColors(row.colors, existing.colors);
+            if (imgUrl) SITE_IMAGES[existing.slotId] = imgUrl;
+            changed = true;
+          } else {
+            const origin = normalizeApiOrigin(row.origin, 'Turkey');
+            const newProd = {
+              id: apiId,
+              slotId: apiId,
+              name: String(row.name || apiId).trim(),
+              category: normalizeApiCategory(row.category, 'jackets'),
+              origin,
+              priceEGP: !Number.isNaN(parsedPrice) && parsedPrice >= 0 ? parsedPrice : 0,
+              stock: !Number.isNaN(parsedStock) && parsedStock >= 0 ? Math.floor(parsedStock) : 10,
+              isBestSeller: false,
+              bestSellerRank: null,
+              isNew: true,
+              sizes: ['One Size'],
+              fabric: `Curated from ${origin} · One Size`,
+              desc: String(row.description || row.desc || `One Size — curated from ${origin}`).trim(),
+              colors: normalizeApiColors(row.colors, [{ name: 'Black', hex: '#1A1A1A' }]),
+            };
+            PRODUCTS.unshift(newProd);
+            if (imgUrl) SITE_IMAGES[apiId] = imgUrl;
+            changed = true;
+          }
+        });
+
+        if (changed) {
+          renderAllGrids();
+          renderCartDrawer();
+          updateBadges();
+        }
+      } catch (err) {
+        console.warn('Ortak live API sync skipped (using embedded catalog):', err);
+      }
+    }
+
+    syncLiveProductsFromAPI();
   </script></body></html>
