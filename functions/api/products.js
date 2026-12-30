@@ -18,7 +18,19 @@ export async function onRequestGet({ env }) {
 export async function onRequestPost({ request, env }) {
   try {
     const data = await request.json();
-    const { id, name, category, price, size, description, image_url, is_best_seller } = data;
+    const {
+      id,
+      name,
+      category,
+      origin,
+      price,
+      stock,
+      colors,
+      size,
+      description,
+      image_url,
+      is_best_seller
+    } = data;
 
     if (!id || !name || price === undefined) {
       return new Response(JSON.stringify({ error: "الاسم والـ ID والسعر مطلوبين" }), {
@@ -27,13 +39,27 @@ export async function onRequestPost({ request, env }) {
       });
     }
 
+    const parsedStock =
+      stock !== undefined && stock !== null && stock !== "" && Number.isFinite(Number(stock))
+        ? Math.max(0, Number(stock))
+        : 10;
+
+    const serializedColors = Array.isArray(colors)
+      ? JSON.stringify(colors)
+      : typeof colors === "string"
+        ? colors
+        : "[]";
+
     await env.DB.prepare(`
-      INSERT INTO products (id, name, category, price, size, description, image_url, is_best_seller, updated_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
+      INSERT INTO products (id, name, category, origin, price, stock, colors, size, description, image_url, is_best_seller, updated_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
       ON CONFLICT(id) DO UPDATE SET
         name = excluded.name,
         category = excluded.category,
+        origin = excluded.origin,
         price = excluded.price,
+        stock = excluded.stock,
+        colors = excluded.colors,
         size = excluded.size,
         description = excluded.description,
         image_url = COALESCE(excluded.image_url, products.image_url),
@@ -44,7 +70,10 @@ export async function onRequestPost({ request, env }) {
         id,
         name,
         category || "Jackets",
+        origin || "Turkish",
         Number(price),
+        parsedStock,
+        serializedColors,
         size || "One Size",
         description || "",
         image_url || null,
