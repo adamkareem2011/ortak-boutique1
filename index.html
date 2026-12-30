@@ -157,9 +157,12 @@
       0% { transform: translateX(0); }
       100% { transform: translateX(-50%); }
     }
-    /* Mobile: prevent iOS zoom on form fields */
+    /* Mobile: prevent iOS zoom, eliminate tap flash & horizontal overflow */
+    html, body { overflow-x: clip; -webkit-tap-highlight-color: transparent; }
+    .overflow-y-auto { -webkit-overflow-scrolling: touch; }
     @media (max-width: 768px) {
       input, select, textarea { font-size: 16px !important; }
+      #toast { bottom: 1rem; width: calc(100% - 2rem); max-width: 420px; }
     }
   </style>
   <!-- Embedded Default Config Block (Updated automatically on Cloudflare Pages index.html export) -->
@@ -197,7 +200,7 @@
           </svg>
         </button>
         <a href="#home" class="flex flex-col leading-none group">
-          <span class="font-serif text-xl sm:text-2xl tracking-[0.18em] text-espresso font-semibold group-hover:text-brass transition-colors">
+          <span class="font-serif text-base sm:text-2xl tracking-[0.12em] sm:tracking-[0.18em] whitespace-nowrap text-espresso font-semibold group-hover:text-brass transition-colors">
             ORTAK BOUTIQUE
           </span>
         </a>
@@ -310,14 +313,14 @@
     ========================================================== -->
     <section id="home" class="scroll-mt-20">
       <!-- Full-Bleed Editorial Hero with HERO-01 Slot -->
-      <div class="relative min-h-[82vh] flex items-center justify-center bg-espresso text-alabaster overflow-hidden">
+      <div class="relative min-h-[68vh] sm:min-h-[82vh] flex items-center justify-center bg-espresso text-alabaster overflow-hidden">
         <div id="hero-slot-bg" class="absolute inset-0"></div>
         <div class="absolute inset-0 bg-gradient-to-t from-espresso/85 via-espresso/50 to-espresso/35 pointer-events-none"></div>
 
         
         
 
-        <div class="relative z-10 max-w-3xl mx-auto px-6 py-20 text-center">
+        <div class="relative z-10 max-w-3xl mx-auto px-5 sm:px-6 py-14 sm:py-20 text-center">
           <p data-editable="hero-eyebrow" class="text-[10px] sm:text-[11px] uppercase tracking-[0.32em] text-stone/90 mb-4">
             Welcome to
           </p>
@@ -387,7 +390,7 @@
           </div>
         </div>
 
-        <div id="best-sellers-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8"></div>
+        <div id="best-sellers-grid" class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6 lg:gap-8"></div>
 
         <div class="mt-12 text-center">
           <a href="#shop-all" class="inline-block px-9 py-3.5 border border-espresso text-espresso text-[11px] uppercase tracking-editorial hover:bg-espresso hover:text-alabaster transition-colors rounded-sm">
@@ -427,7 +430,7 @@
           </div>
         </div>
 
-        <div id="new-collection-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+        <div id="new-collection-grid" class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6"></div>
       </div>
     </section>
 
@@ -455,22 +458,22 @@
             <p class="text-[10px] uppercase tracking-[0.26em] text-brass">01 / Jackets</p>
             <h3 class="font-serif text-3xl sm:text-4xl text-espresso">Jackets</h3>
           </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <select data-origin-cat="jackets" aria-label="Filter Jackets by origin" class="origin-select bg-card border border-softborder px-3 py-2 text-[11px] uppercase tracking-micro text-espresso rounded-sm">
+          <div class="flex items-center gap-2 w-full sm:w-auto">
+            <select data-origin-cat="jackets" aria-label="Filter Jackets by origin" class="origin-select flex-1 sm:flex-none min-w-0 bg-card border border-softborder px-2.5 sm:px-3 py-2 text-[11px] uppercase tracking-micro text-espresso rounded-sm">
               <option value="All">All Origins</option>
               <option value="Turkey">Turkey</option>
               <option value="India">India</option>
               <option value="Italy">Italy</option>
               <option value="China">China</option>
             </select>
-            <select data-sort-cat="jackets" aria-label="Sort Jackets" class="sort-select bg-card border border-softborder px-3 py-2 text-[11px] uppercase tracking-micro text-espresso rounded-sm">
+            <select data-sort-cat="jackets" aria-label="Sort Jackets" class="sort-select flex-1 sm:flex-none min-w-0 bg-card border border-softborder px-2.5 sm:px-3 py-2 text-[11px] uppercase tracking-micro text-espresso rounded-sm">
               <option value="bestseller">Featured: Best Sellers</option>
               <option value="price-asc">Price: Low to High</option>
               <option value="price-desc">Price: High to Low</option>
             </select>
           </div>
         </div>
-        <div id="grid-jackets" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+        <div id="grid-jackets" class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6"></div>
       </div>
 
       <!-- SUB-SECTION 2: TOPS (#tops) -->
@@ -480,22 +483,22 @@
             <p class="text-[10px] uppercase tracking-[0.26em] text-brass">02 / Tops</p>
             <h3 class="font-serif text-3xl sm:text-4xl text-espresso">Tops</h3>
           </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <select data-origin-cat="tops" aria-label="Filter Tops by origin" class="origin-select bg-card border border-softborder px-3 py-2 text-[11px] uppercase tracking-micro text-espresso rounded-sm">
+          <div class="flex items-center gap-2 w-full sm:w-auto">
+            <select data-origin-cat="tops" aria-label="Filter Tops by origin" class="origin-select flex-1 sm:flex-none min-w-0 bg-card border border-softborder px-2.5 sm:px-3 py-2 text-[11px] uppercase tracking-micro text-espresso rounded-sm">
               <option value="All">All Origins</option>
               <option value="Turkey">Turkey</option>
               <option value="India">India</option>
               <option value="Italy">Italy</option>
               <option value="China">China</option>
             </select>
-            <select data-sort-cat="tops" aria-label="Sort Tops" class="sort-select bg-card border border-softborder px-3 py-2 text-[11px] uppercase tracking-micro text-espresso rounded-sm">
+            <select data-sort-cat="tops" aria-label="Sort Tops" class="sort-select flex-1 sm:flex-none min-w-0 bg-card border border-softborder px-2.5 sm:px-3 py-2 text-[11px] uppercase tracking-micro text-espresso rounded-sm">
               <option value="bestseller">Featured: Best Sellers</option>
               <option value="price-asc">Price: Low to High</option>
               <option value="price-desc">Price: High to Low</option>
             </select>
           </div>
         </div>
-        <div id="grid-tops" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+        <div id="grid-tops" class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6"></div>
       </div>
 
       <!-- SUB-SECTION 3: SETS (#sets) -->
@@ -505,22 +508,22 @@
             <p class="text-[10px] uppercase tracking-[0.26em] text-brass">03 / Sets</p>
             <h3 class="font-serif text-3xl sm:text-4xl text-espresso">Sets</h3>
           </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <select data-origin-cat="sets" aria-label="Filter Sets by origin" class="origin-select bg-card border border-softborder px-3 py-2 text-[11px] uppercase tracking-micro text-espresso rounded-sm">
+          <div class="flex items-center gap-2 w-full sm:w-auto">
+            <select data-origin-cat="sets" aria-label="Filter Sets by origin" class="origin-select flex-1 sm:flex-none min-w-0 bg-card border border-softborder px-2.5 sm:px-3 py-2 text-[11px] uppercase tracking-micro text-espresso rounded-sm">
               <option value="All">All Origins</option>
               <option value="Turkey">Turkey</option>
               <option value="India">India</option>
               <option value="Italy">Italy</option>
               <option value="China">China</option>
             </select>
-            <select data-sort-cat="sets" aria-label="Sort Sets" class="sort-select bg-card border border-softborder px-3 py-2 text-[11px] uppercase tracking-micro text-espresso rounded-sm">
+            <select data-sort-cat="sets" aria-label="Sort Sets" class="sort-select flex-1 sm:flex-none min-w-0 bg-card border border-softborder px-2.5 sm:px-3 py-2 text-[11px] uppercase tracking-micro text-espresso rounded-sm">
               <option value="bestseller">Featured: Best Sellers</option>
               <option value="price-asc">Price: Low to High</option>
               <option value="price-desc">Price: High to Low</option>
             </select>
           </div>
         </div>
-        <div id="grid-sets" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+        <div id="grid-sets" class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6"></div>
       </div>
     </section>
 
@@ -711,7 +714,7 @@
   <div id="quickview-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Product Quick View">
     <div id="qv-backdrop" class="absolute inset-0 bg-espresso/60 backdrop-blur-sm"></div>
     <div class="relative z-10 bg-alabaster border border-softborder w-full max-w-3xl max-h-[90vh] overflow-y-auto shadow-2xl grid grid-cols-1 md:grid-cols-2 rounded-sm">
-      <div class="relative bg-stone aspect-[3/4] md:aspect-auto overflow-hidden">
+      <div class="relative bg-stone aspect-[4/5] max-h-[46vh] md:max-h-none md:aspect-auto overflow-hidden">
         <div id="qv-image-slot" class="w-full h-full"></div>
         <span id="qv-badge" class="hidden absolute top-4 left-4 bg-espresso text-alabaster text-[9px] uppercase tracking-micro px-2.5 py-1 rounded-sm z-10">BEST SELLER</span>
       </div>
@@ -775,9 +778,7 @@
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
             </button>
           </div>
-          <button id="qv-ig-btn" type="button" class="w-full py-2.5 border border-espresso/40 text-espresso text-[10px] uppercase tracking-micro hover:border-espresso hover:bg-stone transition-colors rounded-sm">
-            Order via Instagram DM
-          </button>
+
         </div>
       </div>
     </div>
@@ -835,9 +836,7 @@
             <span id="cart-total">EGP 0</span>
           </div>
         </div>
-        <button id="order-ig-btn" type="button" class="w-full py-2.5 border border-espresso/45 text-espresso text-[10px] uppercase tracking-micro hover:border-espresso hover:bg-stone transition-colors rounded-sm">
-          Order via Instagram DM
-        </button>
+
         <button id="checkout-open-btn" type="button" class="w-full py-3.5 bg-espresso text-alabaster text-[11px] uppercase tracking-editorial hover:bg-brass transition-colors rounded-sm">
           Proceed to Checkout
         </button>
@@ -899,7 +898,7 @@
             </div>
           </div>
           <button id="co-submit-btn" type="submit" class="w-full py-3.5 bg-espresso text-alabaster text-[11px] uppercase tracking-editorial hover:bg-brass transition-colors rounded-sm">
-            Place Order via Instagram DM
+            Place Order
           </button>
         </form>
 
@@ -934,10 +933,7 @@
       </div>
       <div id="rc-details" class="py-5 text-xs space-y-2 border-b border-softborder"></div>
       <div class="pt-5 space-y-2.5 no-print">
-        <p id="rc-notify-status" class="text-[11px] text-center p-2.5 rounded-sm bg-stone border border-brass/50 text-espresso">Order details copied! Paste &amp; send them on Instagram (@ortak.boutique) to confirm your order.</p>
-        <button id="rc-copy-ig-btn" type="button" class="w-full py-3 bg-espresso text-alabaster text-[10px] uppercase tracking-micro hover:bg-brass transition-colors rounded-sm">
-          Copy Order &amp; Open Instagram DM
-        </button>
+        <p id="rc-notify-status" class="text-[11px] text-center p-2.5 rounded-sm bg-stone border border-brass/50 text-espresso">Your order has been received! Our team will contact you shortly to confirm delivery.</p>
         <div class="flex gap-2">
           <button type="button" onclick="window.print()" class="flex-1 py-3 bg-stone text-espresso text-[10px] uppercase tracking-micro hover:bg-softborder transition-colors rounded-sm">Print Receipt</button>
           <button id="rc-close-btn" type="button" class="flex-1 py-3 bg-espresso text-alabaster text-[10px] uppercase tracking-micro hover:bg-brass transition-colors rounded-sm">Continue Shopping</button>
@@ -2067,7 +2063,7 @@
     function buildProductCardHTML(p, showRankBadge = false) {
       const isWished = state.wishlist.includes(p.id);
       const badge = p.isBestSeller
-        ? `<span class="absolute top-3 left-3 z-10 bg-espresso text-alabaster text-[9px] uppercase tracking-micro px-2.5 py-1 rounded-sm">
+        ? `<span class="absolute top-2 left-2 sm:top-3 sm:left-3 z-10 bg-espresso text-alabaster text-[8px] sm:text-[9px] uppercase tracking-micro px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-sm">
             ${showRankBadge && p.bestSellerRank ? `NO. ${String(p.bestSellerRank).padStart(2, '0')} &middot; ` : ''}BEST SELLER
           </span>`
         : p.isNew
@@ -2089,41 +2085,40 @@
               type="button"
               aria-label="Toggle wishlist"
               onclick="event.stopPropagation(); toggleWishlist('${p.id}')"
-              class="absolute top-3 right-3 z-10 w-8 h-8 rounded-full bg-alabaster/90 border border-softborder flex items-center justify-center text-espresso hover:text-brass transition-colors"
+              class="absolute top-2 right-2 sm:top-3 sm:right-3 z-10 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-alabaster/90 border border-softborder flex items-center justify-center text-espresso hover:text-brass transition-colors"
             >
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="${isWished ? '#B09464' : 'none'}" stroke="${isWished ? '#B09464' : 'currentColor'}" stroke-width="1.5">
                 <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
               </svg>
             </button>
             <!-- Subtle One Size badge -->
-            <span class="absolute bottom-3 left-3 z-10 px-2 py-0.5 bg-alabaster/92 border border-softborder text-[9px] uppercase tracking-micro text-espresso rounded-sm">One Size</span>
+            <span class="absolute bottom-2 left-2 sm:bottom-3 sm:left-3 z-10 px-1.5 sm:px-2 py-0.5 bg-alabaster/92 border border-softborder text-[8px] sm:text-[9px] uppercase tracking-micro text-espresso rounded-sm">One Size</span>
             
             
           </div>
-          <div class="p-4 flex flex-col flex-1 justify-between">
+          <div class="p-2.5 sm:p-4 flex flex-col flex-1 justify-between">
             <div>
-              <div class="flex items-center justify-between gap-2">
-                <p class="text-[9px] uppercase tracking-[0.22em] text-brass">${p.origin}</p>
-                <div class="flex items-center gap-1">${swatches}</div>
+              <div class="flex items-center justify-between gap-1.5 sm:gap-2">
+                <p class="text-[8px] sm:text-[9px] uppercase tracking-[0.16em] sm:tracking-[0.22em] text-brass truncate">${p.origin}</p>
+                <div class="flex items-center gap-1 shrink-0">${swatches}</div>
               </div>
-              <h3 class="font-serif text-xl text-espresso mt-1 leading-snug cursor-pointer hover:text-brass transition-colors" onclick="openQuickView('${p.id}')">${p.name}</h3>
-              <div class="mt-1 flex items-center flex-wrap gap-2">
-                <p class="text-xs font-medium text-espresso">${formatEGP(p.priceEGP)}</p>
-                <span class="text-[9px] uppercase tracking-micro ${(Number(p.stock) || 0) === 0 ? 'text-red-700 font-semibold' : (Number(p.stock) || 0) <= 3 ? 'text-brass font-medium' : 'text-taupe'}">${(Number(p.stock) || 0) === 0 ? 'Out of Stock' : (Number(p.stock) || 0) <= 3 ? `Only ${p.stock} left` : `${p.stock} in stock`}</span>
-                
+              <h3 class="font-serif text-base sm:text-xl text-espresso mt-1 leading-snug cursor-pointer hover:text-brass transition-colors" onclick="openQuickView('${p.id}')">${p.name}</h3>
+              <div class="mt-1 flex items-center flex-wrap gap-1.5 sm:gap-2">
+                <p class="text-[11px] sm:text-xs font-medium text-espresso">${formatEGP(p.priceEGP)}</p>
+                <span class="text-[8px] sm:text-[9px] uppercase tracking-micro ${(Number(p.stock) || 0) === 0 ? 'text-red-700 font-semibold' : (Number(p.stock) || 0) <= 3 ? 'text-brass font-medium' : 'text-taupe'}">${(Number(p.stock) || 0) === 0 ? 'Out of Stock' : (Number(p.stock) || 0) <= 3 ? `Only ${p.stock} left` : `${p.stock} in stock`}</span>
               </div>
             </div>
-            <div class="mt-4 flex gap-2">
+            <div class="mt-3 sm:mt-4 flex flex-col sm:flex-row gap-1.5 sm:gap-2">
               <button
                 type="button"
                 ${(Number(p.stock) || 0) === 0 ? 'disabled' : ''}
                 onclick="quickAdd('${p.id}', this)"
-                class="flex-1 py-2.5 ${(Number(p.stock) || 0) === 0 ? 'bg-stone text-taupe cursor-not-allowed' : 'bg-espresso text-alabaster hover:bg-brass'} text-[10px] uppercase tracking-micro transition-colors rounded-sm"
+                class="w-full sm:flex-1 py-2 sm:py-2.5 ${(Number(p.stock) || 0) === 0 ? 'bg-stone text-taupe cursor-not-allowed' : 'bg-espresso text-alabaster hover:bg-brass'} text-[9.5px] sm:text-[10px] uppercase tracking-micro transition-colors rounded-sm"
               >${(Number(p.stock) || 0) === 0 ? 'Sold Out' : 'Add to Cart'}</button>
               <button
                 type="button"
                 onclick="quickOrderNow('${p.id}')"
-                class="flex-1 py-2.5 border border-espresso text-espresso text-[10px] uppercase tracking-micro hover:bg-stone transition-colors rounded-sm"
+                class="w-full sm:flex-1 py-2 sm:py-2.5 border border-espresso text-espresso text-[9.5px] sm:text-[10px] uppercase tracking-micro hover:bg-stone transition-colors rounded-sm"
               >Order Now</button>
             </div>
           </div>
@@ -2531,44 +2526,6 @@
     document.getElementById('qv-wishlist-btn').addEventListener('click', () => {
       if (state.qvProduct) toggleWishlist(state.qvProduct.id);
     });
-    document.getElementById('qv-ig-btn').addEventListener('click', () => {
-      if (!state.qvProduct) return;
-      const p = state.qvProduct;
-      const color = p.colors[state.qvColorIndex].name;
-      const qvSub = p.priceEGP * state.qvQty;
-      const msg = [
-        'Hello ORTAK BOUTIQUE! I would like to order:',
-        `- ${p.name} (${color}, One Size) x${state.qvQty} = ${formatEGP(qvSub)}`,
-        `Subtotal: ${formatEGP(qvSub)}`,
-        '2–7 days delivery across Egypt (Free over EGP 10,000)',
-      ].join('\n');
-      copyToClipboard(msg);
-      showToast('Order copied! Opening @ortak.boutique...');
-      window.open(INSTAGRAM_URL, '_blank', 'noopener,noreferrer');
-    });
-
-    // Copy Instagram DM Order Summary from Cart
-    document.getElementById('order-ig-btn').addEventListener('click', () => {
-      if (!state.bag.length) {
-        showToast('Your shopping cart is empty');
-        return;
-      }
-      const subtotal = getCartSubtotal();
-      const ship = getShippingInfo(subtotal);
-      const summary = [
-        'Hello ORTAK BOUTIQUE! I would like to order:',
-        ...state.bag.map(
-          (i) => `- ${i.name} (${i.color}, One Size) x${i.qty} = ${formatEGP(i.priceEGP * i.qty)}`
-        ),
-        `Governorate: ${state.selectedGov} (${ship.days})`,
-        `Subtotal: ${formatEGP(subtotal)}`,
-        `Shipping: ${ship.isFree ? 'FREE (Over EGP 10,000)' : formatEGP(ship.fee)}`,
-        `Total: ${formatEGP(subtotal + ship.fee)}`,
-      ].join('\n');
-      copyToClipboard(summary);
-      showToast('Order summary copied! Opening @ortak.boutique...');
-      window.open(INSTAGRAM_URL, '_blank', 'noopener,noreferrer');
-    });
 
     // Checkout Modal
     function openCheckoutModal() {
@@ -2628,6 +2585,12 @@
         showToast('Enter a valid 11-digit Egyptian mobile (010/011/012/015)');
         return;
       }
+
+      const submitBtn = document.getElementById('co-submit-btn');
+      const origLabel = submitBtn.textContent;
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Submitting Order...';
+
       const subtotal = getCartSubtotal();
       const ship = getShippingInfo(subtotal);
       const payment = 'Cash on Delivery';
@@ -2648,46 +2611,51 @@
         date: new Date().toLocaleDateString('en-EG'),
         items: state.bag.map((i) => ({ ...i, size: 'One Size' })),
       };
-      // Auto-decrement stock for ordered items
-      (order.items || []).forEach((item) => {
-        const prod = PRODUCTS.find((x) => x.id === item.id);
-        if (prod) {
-          const current = Math.max(0, Math.floor(Number(prod.stock) || 0));
-          const orderedQty = Math.max(0, Math.floor(Number(item.qty) || 1));
-          prod.stock = Math.max(0, current - orderedQty);
-        }
-      });
-      persistCustomConfig();
-      state.orders.unshift(order);
-      state.lastReceiptOrder = order;
-      state.bag = [];
-      saveState();
-      updateBadges();
-      refreshAllProductViews();
-      e.target.reset();
-      // Copy full order message & open Instagram (@ortak.boutique) immediately inside user gesture
-      copyToClipboard(formatOrderMessage(order));
-      window.open(INSTAGRAM_URL, '_blank', 'noopener,noreferrer');
 
-      document.getElementById('checkout-modal').classList.add('hidden');
-      showReceiptModal(order);
-      showToast('Order copied! Opening @ortak.boutique on Instagram...');
-
-      const statusEl = document.getElementById('rc-notify-status');
-      if (statusEl) {
-        statusEl.textContent = 'Order copied & Instagram (@ortak.boutique) opened! Paste and send your order in DM to confirm, or tap the button below.';
-        statusEl.className = 'text-[11px] text-center p-2.5 rounded-sm bg-stone border border-brass/50 text-espresso';
-      }
-      // Best-effort silent background log if /api/order backend exists
       try {
-        await fetch(`${ORTAK_API_BASE}/api/order`, {
+        const res = await fetch(`${ORTAK_API_BASE}/api/order`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(order),
-          keepalive: true,
         });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || data.error) {
+          throw new Error(data.error || 'Could not send order. Please try again.');
+        }
+
+        // Auto-decrement local stock for ordered items
+        (order.items || []).forEach((item) => {
+          const prod = PRODUCTS.find((x) => x.id === item.id || x.slotId === item.slotId);
+          if (prod) {
+            const current = Math.max(0, Math.floor(Number(prod.stock) || 0));
+            const orderedQty = Math.max(0, Math.floor(Number(item.qty) || 1));
+            prod.stock = Math.max(0, current - orderedQty);
+          }
+        });
+        persistCustomConfig();
+        state.orders.unshift(order);
+        state.lastReceiptOrder = order;
+        state.bag = [];
+        saveState();
+        updateBadges();
+        refreshAllProductViews();
+        e.target.reset();
+
+        document.getElementById('checkout-modal').classList.add('hidden');
+        showReceiptModal(order);
+        showToast('Order placed successfully!');
+
+        const statusEl = document.getElementById('rc-notify-status');
+        if (statusEl) {
+          statusEl.textContent = 'Your order has been sent directly to ORTAK BOUTIQUE! Our team will contact you shortly to confirm delivery.';
+          statusEl.className = 'text-[11px] text-center p-2.5 rounded-sm bg-stone border border-brass/50 text-espresso';
+        }
       } catch (err) {
-        // Static site: Instagram DM is the primary order channel
+        console.error('Order submit error:', err);
+        showToast(err.message || 'Could not place order. Please try again.');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = origLabel;
       }
     });
 
@@ -2735,13 +2703,6 @@
         `Total: ${formatEGP(o.total)}`,
       ].join('\n');
     }
-    document.getElementById('rc-copy-ig-btn').addEventListener('click', () => {
-      const o = state.lastReceiptOrder;
-      if (!o) return;
-      copyToClipboard(formatOrderMessage(o));
-      showToast('Copied! Opening @ortak.boutique...');
-      window.open(INSTAGRAM_URL, '_blank', 'noopener,noreferrer');
-    });
     ['rc-close-btn', 'receipt-backdrop'].forEach((id) => {
       document.getElementById(id).addEventListener('click', () => {
         document.getElementById('receipt-modal').classList.add('hidden');
