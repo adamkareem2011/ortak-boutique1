@@ -1,5 +1,11 @@
 export async function onRequest({ request, env, next }) {
-  if (request.method === "GET") {
+  const path = new URL(request.url).pathname;
+
+  if (
+    request.method === "GET" ||
+    request.method === "OPTIONS" ||
+    (path === "/api/order" && request.method === "POST")
+  ) {
     return next();
   }
 
