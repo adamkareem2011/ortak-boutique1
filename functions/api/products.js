@@ -2,24 +2,32 @@ let schemaReady = false;
 
 async function ensureProductColumns(db) {
   if (schemaReady) return;
-  const { results } = await db.prepare("PRAGMA table_info(products)").all();
-  const existing = new Set((results || []).map((col) => col.name));
+  try {
+    const { results } = await db.prepare("PRAGMA table_info(products)").all();
+    const existing = new Set((results || []).map((col) => col.name));
 
-  const needed = [
-    { name: "is_new", sql: "ALTER TABLE products ADD COLUMN is_new INTEGER DEFAULT 0" },
-    { name: "is_best_seller", sql: "ALTER TABLE products ADD COLUMN is_best_seller INTEGER DEFAULT 0" },
-    { name: "best_seller_rank", sql: "ALTER TABLE products ADD COLUMN best_seller_rank INTEGER" },
-    { name: "discount_percent", sql: "ALTER TABLE products ADD COLUMN discount_percent INTEGER" },
-    { name: "sale_price", sql: "ALTER TABLE products ADD COLUMN sale_price REAL" },
-    { name: "fabric", sql: "ALTER TABLE products ADD COLUMN fabric TEXT DEFAULT ''" }
-  ];
+    const needed = [
+      { name: "is_new", sql: "ALTER TABLE products ADD COLUMN is_new INTEGER DEFAULT 0" },
+      { name: "is_best_seller", sql: "ALTER TABLE products ADD COLUMN is_best_seller INTEGER DEFAULT 0" },
+      { name: "best_seller_rank", sql: "ALTER TABLE products ADD COLUMN best_seller_rank INTEGER" },
+      { name: "discount_percent", sql: "ALTER TABLE products ADD COLUMN discount_percent INTEGER" },
+      { name: "sale_price", sql: "ALTER TABLE products ADD COLUMN sale_price REAL" },
+      { name: "fabric", sql: "ALTER TABLE products ADD COLUMN fabric TEXT DEFAULT ''" }
+    ];
 
-  for (const col of needed) {
-    if (!existing.has(col.name)) {
-      await db.prepare(col.sql).run();
+    for (const col of needed) {
+      if (!existing.has(col.name)) {
+        try {
+          await db.prepare(col.sql).run();
+        } catch (_) {
+          // Ignore if added concurrently by another request
+        }
+      }
     }
+    schemaReady = true;
+  } catch (_) {
+    // Allow main query to report any real DB error
   }
-  schemaReady = true;
 }
 
 function normalizeOrigin(raw) {
