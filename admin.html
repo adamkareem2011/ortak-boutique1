@@ -3,360 +3,296 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ORTAK BOUTIQUE — Owner</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+  <title>ORTAK BOUTIQUE — Owner Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
-    .owner-tabs { display: flex; gap: 0.5rem; align-items: center; }
-    .tab-badge {
-      display: inline-flex; align-items: center; justify-content: center;
-      min-width: 1.25rem; height: 1.25rem; padding: 0 0.35rem;
-      border-radius: 999px; background: #B09464; color: #FAF8F5;
-      font-size: 0.7rem; font-weight: 600; margin-left: 0.35rem;
+    :root {
+      --alabaster: #FAF8F5;
+      --stone: #F1ECE5;
+      --espresso: #231F1C;
+      --taupe: #7D7166;
+      --brass: #B09464;
+      --card: #FFFFFF;
+      --border: #E4DDD3;
+      --burgundy: #6D1D2C;
     }
-    .orders-toolbar {
-      display: flex; flex-wrap: wrap; gap: 0.75rem;
-      justify-content: space-between; align-items: center;
-      margin-bottom: 1rem;
+    body {
+      background: var(--alabaster);
+      color: var(--espresso);
+      font-family: 'Inter', sans-serif;
     }
-    .orders-list { display: flex; flex-direction: column; gap: 1rem; }
-    .order-card {
-      background: #FFFFFF; border: 1px solid #E4DDD3; border-radius: 4px;
-      padding: 1.15rem; display: flex; flex-direction: column; gap: 0.75rem;
+    .font-serif-brand {
+      font-family: 'Cormorant Garamond', serif;
     }
-    .order-head {
-      display: flex; flex-wrap: wrap; justify-content: space-between;
-      align-items: center; gap: 0.5rem;
-      padding-bottom: 0.65rem; border-bottom: 1px solid #E4DDD3;
+    .tab-active {
+      background: var(--espresso);
+      color: #FAF8F5;
+      border-color: var(--espresso);
     }
-    .order-id { font-weight: 600; color: #231F1C; font-size: 0.95rem; }
-    .order-date { font-size: 0.8rem; color: #7D7166; }
-    .order-meta {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 0.5rem 1rem; font-size: 0.85rem; color: #231F1C;
+    .filter-active {
+      background: var(--espresso);
+      color: #FAF8F5;
+      border-color: var(--espresso);
     }
-    .order-meta span { color: #7D7166; }
-    .order-items {
-      background: #FAF8F5; border: 1px solid #E4DDD3; border-radius: 4px;
-      padding: 0.7rem 0.85rem; font-size: 0.85rem;
-    }
-    .order-item-row {
-      display: flex; justify-content: space-between; gap: 0.75rem;
-      padding: 0.25rem 0;
-    }
-    .order-totals {
-      display: flex; flex-wrap: wrap; justify-content: space-between;
-      align-items: center; gap: 0.75rem;
-      padding-top: 0.5rem; border-top: 1px solid #E4DDD3;
-      font-size: 0.9rem;
-    }
-    .order-status-select {
-      padding: 0.4rem 0.65rem; border: 1px solid #E4DDD3;
-      border-radius: 4px; background: #FAF8F5; color: #231F1C;
-      font-size: 0.82rem; font-family: inherit;
-    }
-    .flags-group {
-      display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center;
-      padding: 0.65rem 0.75rem; background: #FAF8F5;
-      border: 1px solid #E4DDD3; border-radius: 4px;
-    }
-    .flag-toggle {
-      display: inline-flex; align-items: center; gap: 0.4rem;
-      font-size: 0.85rem; color: #231F1C; cursor: pointer;
-      user-select: none; margin: 0;
-    }
-    .flag-toggle input[type="checkbox"] {
-      width: 1rem; height: 1rem; accent-color: #B09464; cursor: pointer;
-    }
-    .rank-inline {
-      display: none; align-items: center; gap: 0.45rem;
-      margin-top: 0.55rem; font-size: 0.82rem; color: #7D7166;
-    }
-    .rank-inline.visible { display: flex; }
-    .rank-inline input {
-      width: 84px; padding: 0.35rem 0.5rem;
-      border: 1px solid #E4DDD3; border-radius: 4px;
-      background: #FFFFFF; color: #231F1C; text-align: center;
-    }
-    .discount-panel {
-      display: none; flex-direction: column; gap: 0.5rem;
-      margin-top: 0.55rem; padding: 0.65rem 0.75rem;
-      background: #FAF8F5; border: 1px solid #E4DDD3; border-radius: 4px;
-    }
-    .discount-panel.visible { display: flex; }
-    .discount-inputs {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem;
-    }
-    .discount-inputs label {
-      display: block; font-size: 0.76rem; color: #7D7166; margin-bottom: 0.25rem;
-    }
-    .discount-inputs input {
-      width: 100%; padding: 0.4rem 0.55rem;
-      border: 1px solid #E4DDD3; border-radius: 4px;
-      background: #FFFFFF; color: #231F1C; font-size: 0.85rem;
-    }
-    .discount-preview {
-      font-size: 0.78rem; color: #6D1D2C; font-weight: 500;
-    }
-    .badge-row {
-      display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0.35rem 0;
-    }
-    .merch-badge {
-      display: inline-block; padding: 0.15rem 0.45rem;
-      border-radius: 3px; font-size: 0.68rem; font-weight: 600;
-      letter-spacing: 0.06em; text-transform: uppercase;
-    }
-    .merch-badge.new { background: #231F1C; color: #FAF8F5; }
-    .merch-badge.bestseller { background: #B09464; color: #FAF8F5; }
-    .merch-badge.sale { background: #6D1D2C; color: #FAF8F5; }
   </style>
 </head>
-<body>
-  <header class="header">
-    <div class="brand">Ortak Boutique</div>
-    <div class="owner-tabs">
-      <button class="btn btn-outline active" id="tab-products-btn" type="button">Products</button>
-      <button class="btn btn-outline" id="tab-orders-btn" type="button">
-        Orders <span id="orders-badge" class="tab-badge" style="display:none;">0</span>
+<body class="min-h-screen pb-16">
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-[#FAF8F5]/95 backdrop-blur border-b border-[#E4DDD3]">
+    <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h1 class="font-serif-brand text-2xl tracking-[0.22em] font-semibold">ORTAK BOUTIQUE</h1>
+        <p class="text-[11px] uppercase tracking-[0.2em] text-[#7D7166]">Owner Management Panel</p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Store Open / Closed Toggle -->
+        <button id="store-toggle-btn" type="button"
+          class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-medium border border-[#E4DDD3] bg-white hover:bg-[#F1ECE5] transition">
+          <span id="store-toggle-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+          <span id="store-toggle-text">Store: Open</span>
+        </button>
+
+        <a href="/" target="_blank"
+          class="px-3.5 py-2 rounded-full text-xs font-medium border border-[#E4DDD3] bg-white hover:bg-[#F1ECE5] transition">
+          View Store ↗
+        </a>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="max-w-6xl mx-auto px-4 pb-3 flex flex-wrap gap-2">
+      <button id="tab-products-btn" type="button"
+        class="tab-active px-4 py-2 rounded-full text-xs uppercase tracking-[0.14em] border border-[#E4DDD3] transition">
+        Products
       </button>
-      <button class="btn" id="open-modal-btn" type="button">+ Add Piece</button>
+      <button id="tab-lookbook-btn" type="button"
+        class="px-4 py-2 rounded-full text-xs uppercase tracking-[0.14em] border border-[#E4DDD3] bg-white hover:bg-[#F1ECE5] transition">
+        Lookbook
+      </button>
+      <button id="tab-orders-btn" type="button"
+        class="px-4 py-2 rounded-full text-xs uppercase tracking-[0.14em] border border-[#E4DDD3] bg-white hover:bg-[#F1ECE5] transition">
+        Orders
+      </button>
     </div>
   </header>
 
-  <main class="container">
+  <main class="max-w-6xl mx-auto px-4 pt-6">
     <!-- PRODUCTS VIEW -->
-    <div id="products-view">
-      <div class="filters">
-        <button class="filter-btn active" data-filter="All">All</button>
-        <button class="filter-btn" data-filter="Jackets">Jackets</button>
-        <button class="filter-btn" data-filter="Tops">Tops</button>
-        <button class="filter-btn" data-filter="Sets">Sets</button>
-        <button class="filter-btn" data-filter="New">New</button>
-        <button class="filter-btn" data-filter="Best Sellers">Best Sellers</button>
-        <button class="filter-btn" data-filter="On Sale">On Sale</button>
+    <section id="products-view">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div id="products-filters" class="flex flex-wrap gap-2">
+          <button data-filter="all" class="filter-active px-3.5 py-1.5 rounded-full text-xs border border-[#E4DDD3] transition">All</button>
+          <button data-filter="Jackets" class="px-3.5 py-1.5 rounded-full text-xs border border-[#E4DDD3] bg-white transition">Jackets</button>
+          <button data-filter="Tops" class="px-3.5 py-1.5 rounded-full text-xs border border-[#E4DDD3] bg-white transition">Tops</button>
+          <button data-filter="Sets" class="px-3.5 py-1.5 rounded-full text-xs border border-[#E4DDD3] bg-white transition">Sets</button>
+          <button data-filter="new" class="px-3.5 py-1.5 rounded-full text-xs border border-[#E4DDD3] bg-white transition">New</button>
+          <button data-filter="best" class="px-3.5 py-1.5 rounded-full text-xs border border-[#E4DDD3] bg-white transition">Best Sellers</button>
+          <button data-filter="sale" class="px-3.5 py-1.5 rounded-full text-xs border border-[#E4DDD3] bg-white transition">On Sale</button>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <span id="products-count" class="text-xs text-[#7D7166]">0 pieces</span>
+          <button id="add-product-btn" type="button"
+            class="px-4 py-2 rounded-full text-xs uppercase tracking-[0.14em] bg-[#231F1C] text-[#FAF8F5] hover:opacity-90 transition">
+            + Add Piece
+          </button>
+        </div>
       </div>
 
-      <div id="status-msg" style="margin-bottom: 1rem; color: #7D7166; font-size: 0.9rem;"></div>
-      <section class="grid" id="products-grid"></section>
-    </div>
+      <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
 
-    <!-- ORDERS VIEW -->
-    <div id="orders-view" style="display: none;">
-      <div class="orders-toolbar">
-        <div style="font-size: 0.9rem; color: #7D7166;" id="orders-status-msg"></div>
-        <button class="btn btn-outline" id="refresh-orders-btn" type="button">Refresh Orders</button>
-      </div>
-      <section class="orders-list" id="orders-list"></section>
-    </div>
-  </main>
-
-  <!-- Add / Edit Modal -->
-  <div class="modal" id="product-modal">
-    <div class="modal-box">
-      <h2 id="modal-title">Add / Edit Product</h2>
-      <form id="product-form">
-        <div class="field">
-          <label for="prod-id">Product ID (e.g. PROD-01)</label>
-          <input type="text" id="prod-id" required placeholder="PROD-01" />
-        </div>
-        <div class="field">
-          <label for="prod-name">Name</label>
-          <input type="text" id="prod-name" required placeholder="Turkish Tweed Jacket" />
-        </div>
-        <div class="field">
-          <label for="prod-category">Category</label>
-          <select id="prod-category">
-            <option value="Jackets">Jackets</option>
-            <option value="Tops">Tops</option>
-            <option value="Sets">Sets</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="prod-origin">Origin</label>
-          <select id="prod-origin">
-            <option value="India">India</option>
-            <option value="China">China</option>
-            <option value="Turkey">Turkey</option>
-            <option value="Italy">Italy</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="prod-price">Original Price (EGP)</label>
-          <input type="number" id="prod-price" required min="0" placeholder="2800" />
-        </div>
-        <div class="field">
-          <label for="prod-stock">Pieces Available (Stock)</label>
-          <div style="display:flex; align-items:center; gap:0.5rem;">
-            <button type="button" class="btn btn-outline" id="stock-dec" onclick="const el=document.getElementById('prod-stock'); el.value=Math.max(0,(parseInt(el.value,10)||0)-1);">-</button>
-            <input type="number" id="prod-stock" required min="0" value="10" style="text-align:center;" />
-            <button type="button" class="btn btn-outline" id="stock-inc" onclick="const el=document.getElementById('prod-stock'); el.value=(parseInt(el.value,10)||0)+1;">+</button>
+    <!-- LOOKBOOK VIEW -->
+    <section id="lookbook-view" class="hidden">
+      <div class="bg-white border border-[#E4DDD3] rounded-2xl p-5 mb-6">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 class="font-serif-brand text-2xl font-semibold">Lookbook Gallery</h2>
+            <p class="text-xs text-[#7D7166] mt-1">
+              Upload photos to show in the storefront Lookbook section. If empty, the section stays hidden automatically.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="lookbook-file-input" type="file" accept="image/*" multiple
+              class="text-xs file:mr-3 file:py-2 file:px-3.5 file:rounded-full file:border-0 file:bg-[#F1ECE5] file:text-[#231F1C] file:text-xs file:font-medium cursor-pointer" />
+            <button id="lookbook-upload-btn" type="button"
+              class="px-4 py-2 rounded-full text-xs uppercase tracking-[0.14em] bg-[#231F1C] text-[#FAF8F5] hover:opacity-90 transition">
+              Upload Photo(s)
+            </button>
           </div>
         </div>
-        <div class="field">
-          <label>Storefront Badges &amp; Discount</label>
-          <div class="flags-group">
-            <label class="flag-toggle">
-              <input type="checkbox" id="prod-is-new" name="prod-is-new" />
+        <p id="lookbook-status" class="text-xs text-[#7D7166] mt-3"></p>
+      </div>
+
+      <div id="lookbook-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4"></div>
+    </section>
+
+    <!-- ORDERS VIEW -->
+    <section id="orders-view" class="hidden">
+      <div class="flex items-center justify-between mb-4">
+        <span id="orders-count" class="text-xs text-[#7D7166]">0 orders</span>
+        <button id="orders-refresh-btn" type="button"
+          class="px-3.5 py-1.5 rounded-full text-xs border border-[#E4DDD3] bg-white hover:bg-[#F1ECE5] transition">
+          Refresh
+        </button>
+      </div>
+      <div id="orders-list" class="space-y-4"></div>
+    </section>
+  </main>
+
+  <!-- PRODUCT MODAL -->
+  <div id="product-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="bg-[#FAF8F5] border border-[#E4DDD3] rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6">
+      <div class="flex items-center justify-between pb-4 border-b border-[#E4DDD3]">
+        <h3 id="modal-title" class="font-serif-brand text-2xl font-semibold">Add Piece</h3>
+        <button id="close-modal-btn" type="button" class="text-xl leading-none text-[#7D7166] hover:text-[#231F1C]">✕</button>
+      </div>
+
+      <form id="product-form" class="space-y-4 mt-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs uppercase tracking-wider text-[#7D7166] mb-1">Product ID</label>
+            <input id="prod-id" type="text" required
+              class="w-full px-3 py-2 rounded-lg border border-[#E4DDD3] bg-white text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs uppercase tracking-wider text-[#7D7166] mb-1">Name</label>
+            <input id="prod-name" type="text" required placeholder="e.g. Tailored Wool Jacket"
+              class="w-full px-3 py-2 rounded-lg border border-[#E4DDD3] bg-white text-sm" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs uppercase tracking-wider text-[#7D7166] mb-1">Category</label>
+            <select id="prod-category" class="w-full px-3 py-2 rounded-lg border border-[#E4DDD3] bg-white text-sm">
+              <option value="Jackets">Jackets</option>
+              <option value="Tops">Tops</option>
+              <option value="Sets">Sets</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs uppercase tracking-wider text-[#7D7166] mb-1">Origin</label>
+            <select id="prod-origin" class="w-full px-3 py-2 rounded-lg border border-[#E4DDD3] bg-white text-sm">
+              <option value="Turkey">Turkey</option>
+              <option value="Italy">Italy</option>
+              <option value="India">India</option>
+              <option value="China">China</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs uppercase tracking-wider text-[#7D7166] mb-1">Size</label>
+            <input id="prod-size" type="text" value="One Size"
+              class="w-full px-3 py-2 rounded-lg border border-[#E4DDD3] bg-white text-sm" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs uppercase tracking-wider text-[#7D7166] mb-1">Original Price (EGP)</label>
+            <input id="prod-price" type="number" min="0" step="1" required
+              class="w-full px-3 py-2 rounded-lg border border-[#E4DDD3] bg-white text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs uppercase tracking-wider text-[#7D7166] mb-1">Stock</label>
+            <input id="prod-stock" type="number" min="0" step="1" value="10"
+              class="w-full px-3 py-2 rounded-lg border border-[#E4DDD3] bg-white text-sm" />
+          </div>
+        </div>
+
+        <!-- Badges & Merchandising -->
+        <div class="bg-white border border-[#E4DDD3] rounded-xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center gap-5">
+            <label class="inline-flex items-center gap-2 text-sm cursor-pointer">
+              <input id="prod-is-new" type="checkbox" class="rounded border-[#E4DDD3]" />
               <span>New Collection</span>
             </label>
-            <label class="flag-toggle">
-              <input type="checkbox" id="prod-is-bestseller" name="prod-is-bestseller" />
+
+            <label class="inline-flex items-center gap-2 text-sm cursor-pointer">
+              <input id="prod-is-best-seller" type="checkbox" class="rounded border-[#E4DDD3]" />
               <span>Best Seller</span>
             </label>
-            <label class="flag-toggle">
-              <input type="checkbox" id="prod-has-discount" name="prod-has-discount" />
+
+            <div id="prod-best-seller-rank-wrap" class="hidden inline-flex items-center gap-2">
+              <label class="text-xs text-[#7D7166]">Rank:</label>
+              <input id="prod-best-seller-rank" type="number" min="1" placeholder="1"
+                class="w-16 px-2 py-1 rounded border border-[#E4DDD3] text-sm" />
+            </div>
+
+            <label class="inline-flex items-center gap-2 text-sm cursor-pointer text-[#6D1D2C] font-medium">
+              <input id="prod-on-sale" type="checkbox" class="rounded border-[#E4DDD3]" />
               <span>On Sale / Discount</span>
             </label>
           </div>
 
-          <div class="rank-inline" id="bestseller-rank-wrap">
-            <label for="prod-bestseller-rank" style="margin:0;">Best Seller Rank (#1 = first):</label>
-            <input type="number" id="prod-bestseller-rank" min="1" max="99" placeholder="1" />
-          </div>
-
-          <div class="discount-panel" id="discount-panel">
-            <div class="discount-inputs">
-              <div>
-                <label for="prod-discount-percent">Discount (%)</label>
-                <input type="number" id="prod-discount-percent" min="1" max="99" placeholder="20" />
-              </div>
-              <div>
-                <label for="prod-sale-price">Sale Price (EGP)</label>
-                <input type="number" id="prod-sale-price" min="0" placeholder="2240" />
-              </div>
+          <div id="prod-sale-fields" class="hidden pt-2 border-t border-[#F1ECE5] grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-[#7D7166] mb-1">Discount (%)</label>
+              <input id="prod-discount-percent" type="number" min="0" max="95" step="1" placeholder="e.g. 20"
+                class="w-full px-3 py-1.5 rounded-lg border border-[#E4DDD3] text-sm" />
             </div>
-            <div class="discount-preview" id="discount-preview"></div>
+            <div>
+              <label class="block text-xs text-[#7D7166] mb-1">Sale Price (EGP)</label>
+              <input id="prod-sale-price" type="number" min="0" step="1" placeholder="Auto-calculated"
+                class="w-full px-3 py-1.5 rounded-lg border border-[#E4DDD3] text-sm" />
+            </div>
+            <p id="prod-sale-preview" class="sm:col-span-2 text-xs text-[#6D1D2C] font-medium"></p>
           </div>
         </div>
-        <div class="field">
-          <label>Colors</label>
-          <div id="prod-colors" style="display:flex; flex-wrap:wrap; gap:0.5rem;">
-            <label style="display:inline-flex; align-items:center; gap:0.3rem;"><input type="checkbox" name="prod-color" value="Black" /> Black</label>
-            <label style="display:inline-flex; align-items:center; gap:0.3rem;"><input type="checkbox" name="prod-color" value="White" /> White</label>
-            <label style="display:inline-flex; align-items:center; gap:0.3rem;"><input type="checkbox" name="prod-color" value="Brown" /> Brown</label>
-            <label style="display:inline-flex; align-items:center; gap:0.3rem;"><input type="checkbox" name="prod-color" value="Jeans" /> Jeans</label>
-            <label style="display:inline-flex; align-items:center; gap:0.3rem;"><input type="checkbox" name="prod-color" value="Burgundy" /> Burgundy</label>
-            <label style="display:inline-flex; align-items:center; gap:0.3rem;"><input type="checkbox" name="prod-color" value="Beige" /> Beige</label>
-            <label style="display:inline-flex; align-items:center; gap:0.3rem;"><input type="checkbox" name="prod-color" value="Grey" /> Grey</label>
-            <label style="display:inline-flex; align-items:center; gap:0.3rem;"><input type="checkbox" name="prod-color" value="Baby blue" /> Baby blue</label>
+
+        <!-- Colors -->
+        <div>
+          <label class="block text-xs uppercase tracking-wider text-[#7D7166] mb-2">Available Colors</label>
+          <div id="prod-colors-wrap" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- Fabric & Description -->
+        <div>
+          <label class="block text-xs uppercase tracking-wider text-[#7D7166] mb-1">Fabric & Care (Optional)</label>
+          <input id="prod-fabric" type="text" placeholder="e.g. 100% Cotton — Dry clean recommended"
+            class="w-full px-3 py-2 rounded-lg border border-[#E4DDD3] bg-white text-sm" />
+        </div>
+
+        <div>
+          <label class="block text-xs uppercase tracking-wider text-[#7D7166] mb-1">Description</label>
+          <textarea id="prod-description" rows="2"
+            class="w-full px-3 py-2 rounded-lg border border-[#E4DDD3] bg-white text-sm"></textarea>
+        </div>
+
+        <!-- Image Upload -->
+        <div class="bg-white border border-[#E4DDD3] rounded-xl p-4">
+          <label class="block text-xs uppercase tracking-wider text-[#7D7166] mb-2">Product Photo</label>
+          <div class="flex flex-wrap items-center gap-4">
+            <img id="prod-image-preview" src="" alt=""
+              class="hidden w-16 h-20 object-cover rounded-lg border border-[#E4DDD3]" />
+            <div class="flex-1 min-w-[200px] space-y-2">
+              <input id="prod-image-file" type="file" accept="image/*"
+                class="block w-full text-xs file:mr-3 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:bg-[#F1ECE5] file:text-xs" />
+              <input id="prod-image-url" type="text" placeholder="Or paste image URL"
+                class="w-full px-3 py-1.5 rounded-lg border border-[#E4DDD3] text-xs" />
+            </div>
           </div>
         </div>
-        <div class="field">
-          <label for="prod-fabric">Fabric &amp; Care (Optional)</label>
-          <input type="text" id="prod-fabric" placeholder="Structured Turkish crepe blend · Dry clean" />
-        </div>
-        <div class="field">
-          <label for="prod-desc">Description</label>
-          <textarea id="prod-desc" rows="2" placeholder="One Size — curated from Turkey"></textarea>
-        </div>
-        <div class="field">
-          <label for="prod-image">Product Image (Uploads to Cloudflare R2)</label>
-          <input type="file" id="prod-image" accept="image/*" />
-        </div>
-        <div style="display:flex; gap:0.5rem; margin-top:1.25rem;">
-          <button type="submit" class="btn" id="save-btn">Save</button>
-          <button type="button" class="btn btn-outline" id="close-modal-btn">Cancel</button>
+
+        <div class="flex justify-end gap-2 pt-3 border-t border-[#E4DDD3]">
+          <button id="cancel-modal-btn" type="button"
+            class="px-4 py-2 rounded-full text-xs border border-[#E4DDD3] bg-white hover:bg-[#F1ECE5]">
+            Cancel
+          </button>
+          <button id="save-product-btn" type="submit"
+            class="px-5 py-2 rounded-full text-xs uppercase tracking-[0.14em] bg-[#231F1C] text-[#FAF8F5] hover:opacity-90">
+            Save Piece
+          </button>
         </div>
       </form>
     </div>
   </div>
 
-  <script>
-    (function () {
-      const priceInput = document.getElementById('prod-price');
-      const bsCheckbox = document.getElementById('prod-is-bestseller');
-      const rankWrap = document.getElementById('bestseller-rank-wrap');
-      const rankInput = document.getElementById('prod-bestseller-rank');
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-full bg-[#231F1C] text-[#FAF8F5] text-xs shadow-lg"></div>
 
-      const discCheckbox = document.getElementById('prod-has-discount');
-      const discPanel = document.getElementById('discount-panel');
-      const discPercentInput = document.getElementById('prod-discount-percent');
-      const salePriceInput = document.getElementById('prod-sale-price');
-      const discPreview = document.getElementById('discount-preview');
-
-      function updateDiscountPreview() {
-        if (!discPreview) return;
-        const orig = Number(priceInput && priceInput.value);
-        const sale = Number(salePriceInput && salePriceInput.value);
-        const pct = Number(discPercentInput && discPercentInput.value);
-        if (discCheckbox && discCheckbox.checked && orig > 0 && sale > 0 && sale < orig) {
-          const shownPct = pct > 0 ? pct : Math.round(((orig - sale) / orig) * 100);
-          discPreview.textContent = `Save ${shownPct}% — EGP ${sale.toLocaleString()} (was EGP ${orig.toLocaleString()})`;
-        } else if (discCheckbox && discCheckbox.checked && orig > 0 && sale >= orig) {
-          discPreview.textContent = 'Sale price must be lower than the original price.';
-        } else {
-          discPreview.textContent = '';
-        }
-      }
-
-      function syncRankVisibility() {
-        if (!bsCheckbox || !rankWrap) return;
-        const checked = bsCheckbox.checked;
-        rankWrap.classList.toggle('visible', checked);
-        if (!checked && rankInput) rankInput.value = '';
-      }
-
-      function syncDiscountVisibility() {
-        if (!discCheckbox || !discPanel) return;
-        const checked = discCheckbox.checked;
-        discPanel.classList.toggle('visible', checked);
-        if (!checked) {
-          if (discPercentInput) discPercentInput.value = '';
-          if (salePriceInput) salePriceInput.value = '';
-        }
-        updateDiscountPreview();
-      }
-
-      if (bsCheckbox) bsCheckbox.addEventListener('change', syncRankVisibility);
-      if (discCheckbox) discCheckbox.addEventListener('change', syncDiscountVisibility);
-
-      if (discPercentInput) {
-        discPercentInput.addEventListener('input', () => {
-          const orig = Number(priceInput && priceInput.value);
-          const pct = Number(discPercentInput.value);
-          if (orig > 0 && pct > 0 && pct < 100 && salePriceInput) {
-            salePriceInput.value = Math.round(orig * (1 - pct / 100));
-          }
-          updateDiscountPreview();
-        });
-      }
-
-      if (salePriceInput) {
-        salePriceInput.addEventListener('input', () => {
-          const orig = Number(priceInput && priceInput.value);
-          const sale = Number(salePriceInput.value);
-          if (orig > 0 && sale > 0 && sale < orig && discPercentInput) {
-            discPercentInput.value = Math.round(((orig - sale) / orig) * 100);
-          } else if (discPercentInput && (!sale || sale >= orig)) {
-            discPercentInput.value = '';
-          }
-          updateDiscountPreview();
-        });
-      }
-
-      if (priceInput) {
-        priceInput.addEventListener('input', () => {
-          const orig = Number(priceInput.value);
-          const pct = Number(discPercentInput && discPercentInput.value);
-          if (discCheckbox && discCheckbox.checked && orig > 0 && pct > 0 && pct < 100 && salePriceInput) {
-            salePriceInput.value = Math.round(orig * (1 - pct / 100));
-          }
-          updateDiscountPreview();
-        });
-      }
-
-      window.syncOwnerFlagsUI = function () {
-        syncRankVisibility();
-        syncDiscountVisibility();
-      };
-      window.syncBestSellerRankUI = syncRankVisibility;
-
-      syncRankVisibility();
-      syncDiscountVisibility();
-    })();
-  </script>
-  <script src="app.js?v=2"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>
