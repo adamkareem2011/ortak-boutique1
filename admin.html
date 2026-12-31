@@ -309,13 +309,8 @@
         updateDiscountPreview();
       }
 
-      if (bsCheckbox) {
-        bsCheckbox.addEventListener('change', syncRankVisibility);
-      }
-
-      if (discCheckbox) {
-        discCheckbox.addEventListener('change', syncDiscountVisibility);
-      }
+      if (bsCheckbox) bsCheckbox.addEventListener('change', syncRankVisibility);
+      if (discCheckbox) discCheckbox.addEventListener('change', syncDiscountVisibility);
 
       if (discPercentInput) {
         discPercentInput.addEventListener('input', () => {
@@ -362,6 +357,6 @@
       syncDiscountVisibility();
     })();
   </script>
-  <script src="app.js"></script>
+  <script src="app.js?v=2"></script>
 </body>
 </html>
