@@ -9,6 +9,35 @@ async function ensureSettingsTable(db) {
     .run();
 }
 
+function buildSettingsResponse(map) {
+  let lookbook = [];
+  if (map.lookbook) {
+    try {
+      const parsed = JSON.parse(map.lookbook);
+      if (Array.isArray(parsed)) lookbook = parsed;
+    } catch (_) {
+      lookbook = [];
+    }
+  }
+
+  return {
+    store_open: map.store_open !== "0",
+    closed_message:
+      map.closed_message ||
+      "We're preparing our next curated drop. Follow @ortak.boutique on Instagram for the reopening.",
+    lookbook,
+    hero_01_url: Object.prototype.hasOwnProperty.call(map, "hero_01_url")
+      ? map.hero_01_url
+      : null,
+    new_01_url: Object.prototype.hasOwnProperty.call(map, "new_01_url")
+      ? map.new_01_url
+      : null,
+    new_02_url: Object.prototype.hasOwnProperty.call(map, "new_02_url")
+      ? map.new_02_url
+      : null
+  };
+}
+
 export async function onRequestGet({ env }) {
   try {
     await ensureSettingsTable(env.DB);
@@ -17,30 +46,11 @@ export async function onRequestGet({ env }) {
     ).all();
 
     const map = {};
-    for (const row of results || []) {
-      map[row.key] = row.value;
-    }
+    for (const row of results || []) map[row.key] = row.value;
 
-    let lookbook = [];
-    if (map.lookbook) {
-      try {
-        const parsed = JSON.parse(map.lookbook);
-        if (Array.isArray(parsed)) lookbook = parsed;
-      } catch (_) {
-        lookbook = [];
-      }
-    }
-
-    return new Response(
-      JSON.stringify({
-        store_open: map.store_open !== "0",
-        closed_message:
-          map.closed_message ||
-          "We're preparing our next curated drop. Follow @ortak.boutique on Instagram for the reopening.",
-        lookbook
-      }),
-      { headers: { "Content-Type": "application/json" } }
-    );
+    return new Response(JSON.stringify(buildSettingsResponse(map)), {
+      headers: { "Content-Type": "application/json" }
+    });
   } catch (err) {
     return new Response(JSON.stringify({ error: err.message }), {
       status: 500,
@@ -68,6 +78,18 @@ export async function onRequestPost({ request, env }) {
       await upsert.bind("closed_message", body.closed_message.trim()).run();
     }
 
+    if (typeof body.hero_01_url === "string") {
+      await upsert.bind("hero_01_url", body.hero_01_url.trim()).run();
+    }
+
+    if (typeof body.new_01_url === "string") {
+      await upsert.bind("new_01_url", body.new_01_url.trim()).run();
+    }
+
+    if (typeof body.new_02_url === "string") {
+      await upsert.bind("new_02_url", body.new_02_url.trim()).run();
+    }
+
     if (Array.isArray(body.lookbook)) {
       const cleaned = body.lookbook
         .filter((item) => item && typeof item.url === "string" && item.url.trim())
@@ -84,21 +106,8 @@ export async function onRequestPost({ request, env }) {
     const map = {};
     for (const row of results || []) map[row.key] = row.value;
 
-    let lookbook = [];
-    if (map.lookbook) {
-      try {
-        const parsed = JSON.parse(map.lookbook);
-        if (Array.isArray(parsed)) lookbook = parsed;
-      } catch (_) {}
-    }
-
     return new Response(
-      JSON.stringify({
-        success: true,
-        store_open: map.store_open !== "0",
-        closed_message: map.closed_message || "",
-        lookbook
-      }),
+      JSON.stringify({ success: true, ...buildSettingsResponse(map) }),
       { headers: { "Content-Type": "application/json" } }
     );
   } catch (err) {
