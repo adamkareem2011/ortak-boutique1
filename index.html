@@ -418,15 +418,13 @@
           <a href="https://www.instagram.com/ortak.boutique?cnvx=MjkwanN2eWU2Z3hv&amp;utm_source=qr" target="_blank" rel="noopener noreferrer" class="text-[11px] uppercase tracking-editorial text-espresso underline underline-offset-4 hover:text-brass transition-colors shrink-0">See on @ortak.boutique →</a>
         </div>
 
-        <!-- Editorial Feature Banner Slots: NEW-01 & NEW-02 -->
+        <!-- Editorial Feature Banner Slots: NEW-01 & NEW-02 (4:5) -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12 reveal">
-          <div class="relative aspect-[4/5] sm:aspect-[5/4] rounded-sm overflow-hidden">
+          <div class="relative aspect-[4/5] rounded-sm overflow-hidden">
             <div id="slot-new-01" class="w-full h-full"></div>
-            
           </div>
-          <div class="relative aspect-[4/5] sm:aspect-[5/4] rounded-sm overflow-hidden">
+          <div class="relative aspect-[4/5] rounded-sm overflow-hidden">
             <div id="slot-new-02" class="w-full h-full"></div>
-            
           </div>
         </div>
 
@@ -2424,6 +2422,27 @@
         if (data && data.store_open === false) {
           showStoreClosedScreen(data.closed_message);
           return;
+        }
+        if (data && typeof data.hero_01_url === 'string') {
+          SITE_IMAGES['HERO-01'] = data.hero_01_url.trim() ? resolveApiImageUrl(data.hero_01_url) : '';
+          const h1 = document.getElementById('hero-slot-bg');
+          if (h1) {
+            h1.innerHTML = renderImageSlot('HERO-01', 'Hero Banner', '16:9', SITE_IMAGES['HERO-01'], { dark: true });
+          }
+        }
+        if (data && typeof data.new_01_url === 'string') {
+          SITE_IMAGES['NEW-01'] = data.new_01_url.trim() ? resolveApiImageUrl(data.new_01_url) : '';
+          const s1 = document.getElementById('slot-new-01');
+          if (s1) {
+            s1.innerHTML = renderImageSlot('NEW-01', 'New Collection Banner', '4:5', SITE_IMAGES['NEW-01']);
+          }
+        }
+        if (data && typeof data.new_02_url === 'string') {
+          SITE_IMAGES['NEW-02'] = data.new_02_url.trim() ? resolveApiImageUrl(data.new_02_url) : '';
+          const s2 = document.getElementById('slot-new-02');
+          if (s2) {
+            s2.innerHTML = renderImageSlot('NEW-02', 'Editorial Accent', '4:5', SITE_IMAGES['NEW-02']);
+          }
         }
         if (data && Array.isArray(data.lookbook)) {
           LIVE_LOOKBOOK = data.lookbook;
