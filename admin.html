@@ -25,11 +25,7 @@
     .font-serif-brand {
       font-family: 'Cormorant Garamond', serif;
     }
-    .tab-active {
-      background: var(--espresso);
-      color: #FAF8F5;
-      border-color: var(--espresso);
-    }
+    .tab-active,
     .filter-active {
       background: var(--espresso);
       color: #FAF8F5;
@@ -47,7 +43,6 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
-        <!-- Store Open / Closed Toggle -->
         <button id="store-toggle-btn" type="button"
           class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-medium border border-[#E4DDD3] bg-white hover:bg-[#F1ECE5] transition">
           <span id="store-toggle-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
@@ -61,7 +56,6 @@
       </div>
     </div>
 
-    <!-- Navigation Tabs -->
     <div class="max-w-6xl mx-auto px-4 pb-3 flex flex-wrap gap-2">
       <button id="tab-products-btn" type="button"
         class="tab-active px-4 py-2 rounded-full text-xs uppercase tracking-[0.14em] border border-[#E4DDD3] transition">
@@ -69,7 +63,7 @@
       </button>
       <button id="tab-lookbook-btn" type="button"
         class="px-4 py-2 rounded-full text-xs uppercase tracking-[0.14em] border border-[#E4DDD3] bg-white hover:bg-[#F1ECE5] transition">
-        Lookbook
+        Lookbook &amp; Banners
       </button>
       <button id="tab-orders-btn" type="button"
         class="px-4 py-2 rounded-full text-xs uppercase tracking-[0.14em] border border-[#E4DDD3] bg-white hover:bg-[#F1ECE5] transition">
@@ -104,9 +98,106 @@
       <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
     </section>
 
-    <!-- LOOKBOOK VIEW -->
-    <section id="lookbook-view" class="hidden">
-      <div class="bg-white border border-[#E4DDD3] rounded-2xl p-5 mb-6">
+    <!-- LOOKBOOK & BANNERS VIEW -->
+    <section id="lookbook-view" class="hidden space-y-6">
+      <!-- HERO-01 (16:9) -->
+      <div class="bg-white border border-[#E4DDD3] rounded-2xl p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="font-serif-brand text-2xl font-semibold">Hero Banner — HERO-01 (16:9)</h2>
+            <p class="text-xs text-[#7D7166] mt-0.5">Main full-width banner at the top of the customer homepage.</p>
+          </div>
+          <button id="hero-01-clear-btn" type="button"
+            class="px-3 py-1 rounded-full text-[11px] text-[#6D1D2C] border border-[#6D1D2C]/30 hover:bg-[#6D1D2C] hover:text-white transition">
+            Remove
+          </button>
+        </div>
+
+        <div class="aspect-video w-full max-w-2xl mx-auto bg-[#231F1C] border border-[#E4DDD3] rounded-xl overflow-hidden flex items-center justify-center">
+          <img id="hero-01-preview" src="" alt="HERO-01" class="hidden w-full h-full object-cover" />
+          <span id="hero-01-empty" class="text-xs text-[#FAF8F5]/70">No Hero photo uploaded (16:9)</span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 max-w-2xl mx-auto">
+          <input id="hero-01-file" type="file" accept="image/*"
+            class="flex-1 min-w-0 text-xs file:mr-2 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:bg-[#F1ECE5] file:text-[#231F1C] file:text-xs cursor-pointer" />
+          <button id="hero-01-save-btn" type="button"
+            class="px-4 py-1.5 rounded-full text-xs uppercase tracking-wider bg-[#231F1C] text-[#FAF8F5] hover:opacity-90 transition">
+            Save HERO-01
+          </button>
+        </div>
+      </div>
+
+      <!-- NEW-01 & NEW-02 (4:5) -->
+      <div class="bg-white border border-[#E4DDD3] rounded-2xl p-5">
+        <div class="mb-4">
+          <h2 class="font-serif-brand text-2xl font-semibold">New Collection Banners (4:5)</h2>
+          <p class="text-xs text-[#7D7166] mt-0.5">
+            Edit NEW-01 &amp; NEW-02 here — updates live on the customer website with a 4:5 aspect ratio.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+          <!-- NEW-01 -->
+          <div class="border border-[#E4DDD3] rounded-xl p-4 bg-[#FAF8F5]/60 flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="text-xs font-semibold tracking-wider uppercase">NEW-01</span>
+                <span class="text-[11px] text-[#7D7166] ml-2">New Collection Banner · 4:5</span>
+              </div>
+              <button id="new-01-clear-btn" type="button"
+                class="px-2.5 py-1 rounded-full text-[11px] text-[#6D1D2C] border border-[#6D1D2C]/30 hover:bg-[#6D1D2C] hover:text-white transition">
+                Remove
+              </button>
+            </div>
+
+            <div class="aspect-[4/5] w-full max-w-[260px] mx-auto bg-[#F1ECE5] border border-[#E4DDD3] rounded-lg overflow-hidden flex items-center justify-center">
+              <img id="new-01-preview" src="" alt="NEW-01" class="hidden w-full h-full object-cover" />
+              <span id="new-01-empty" class="text-xs text-[#7D7166]">No photo uploaded (4:5)</span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              <input id="new-01-file" type="file" accept="image/*"
+                class="flex-1 min-w-0 text-xs file:mr-2 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:bg-[#F1ECE5] file:text-[#231F1C] file:text-xs cursor-pointer" />
+              <button id="new-01-save-btn" type="button"
+                class="px-4 py-1.5 rounded-full text-xs uppercase tracking-wider bg-[#231F1C] text-[#FAF8F5] hover:opacity-90 transition">
+                Save NEW-01
+              </button>
+            </div>
+          </div>
+
+          <!-- NEW-02 -->
+          <div class="border border-[#E4DDD3] rounded-xl p-4 bg-[#FAF8F5]/60 flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="text-xs font-semibold tracking-wider uppercase">NEW-02</span>
+                <span class="text-[11px] text-[#7D7166] ml-2">Editorial Accent · 4:5</span>
+              </div>
+              <button id="new-02-clear-btn" type="button"
+                class="px-2.5 py-1 rounded-full text-[11px] text-[#6D1D2C] border border-[#6D1D2C]/30 hover:bg-[#6D1D2C] hover:text-white transition">
+                Remove
+              </button>
+            </div>
+
+            <div class="aspect-[4/5] w-full max-w-[260px] mx-auto bg-[#F1ECE5] border border-[#E4DDD3] rounded-lg overflow-hidden flex items-center justify-center">
+              <img id="new-02-preview" src="" alt="NEW-02" class="hidden w-full h-full object-cover" />
+              <span id="new-02-empty" class="text-xs text-[#7D7166]">No photo uploaded (4:5)</span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              <input id="new-02-file" type="file" accept="image/*"
+                class="flex-1 min-w-0 text-xs file:mr-2 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:bg-[#F1ECE5] file:text-[#231F1C] file:text-xs cursor-pointer" />
+              <button id="new-02-save-btn" type="button"
+                class="px-4 py-1.5 rounded-full text-xs uppercase tracking-wider bg-[#231F1C] text-[#FAF8F5] hover:opacity-90 transition">
+                Save NEW-02
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lookbook Gallery -->
+      <div class="bg-white border border-[#E4DDD3] rounded-2xl p-5">
         <div class="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h2 class="font-serif-brand text-2xl font-semibold">Lookbook Gallery</h2>
@@ -202,7 +293,6 @@
           </div>
         </div>
 
-        <!-- Badges & Merchandising -->
         <div class="bg-white border border-[#E4DDD3] rounded-xl p-4 space-y-3">
           <div class="flex flex-wrap items-center gap-5">
             <label class="inline-flex items-center gap-2 text-sm cursor-pointer">
@@ -242,15 +332,13 @@
           </div>
         </div>
 
-        <!-- Colors -->
         <div>
           <label class="block text-xs uppercase tracking-wider text-[#7D7166] mb-2">Available Colors</label>
           <div id="prod-colors-wrap" class="flex flex-wrap gap-2"></div>
         </div>
 
-        <!-- Fabric & Description -->
         <div>
-          <label class="block text-xs uppercase tracking-wider text-[#7D7166] mb-1">Fabric & Care (Optional)</label>
+          <label class="block text-xs uppercase tracking-wider text-[#7D7166] mb-1">Fabric &amp; Care (Optional)</label>
           <input id="prod-fabric" type="text" placeholder="e.g. 100% Cotton — Dry clean recommended"
             class="w-full px-3 py-2 rounded-lg border border-[#E4DDD3] bg-white text-sm" />
         </div>
@@ -261,7 +349,6 @@
             class="w-full px-3 py-2 rounded-lg border border-[#E4DDD3] bg-white text-sm"></textarea>
         </div>
 
-        <!-- Image Upload -->
         <div class="bg-white border border-[#E4DDD3] rounded-xl p-4">
           <label class="block text-xs uppercase tracking-wider text-[#7D7166] mb-2">Product Photo</label>
           <div class="flex flex-wrap items-center gap-4">
@@ -293,6 +380,6 @@
   <!-- Toast -->
   <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-full bg-[#231F1C] text-[#FAF8F5] text-xs shadow-lg"></div>
 
-  <script src="app.js?v=4"></script>
+  <script src="app.js?v=6"></script>
 </body>
 </html>
