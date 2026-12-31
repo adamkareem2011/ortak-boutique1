@@ -20,10 +20,41 @@ const ORIGIN_MAP = {
   China: "China"
 };
 
+const BANNER_SLOTS = {
+  hero_01: {
+    label: "HERO-01",
+    settingKey: "hero_01_url",
+    fileId: "hero-01-file",
+    saveBtnId: "hero-01-save-btn",
+    clearBtnId: "hero-01-clear-btn",
+    imgId: "hero-01-preview",
+    emptyId: "hero-01-empty"
+  },
+  new_01: {
+    label: "NEW-01",
+    settingKey: "new_01_url",
+    fileId: "new-01-file",
+    saveBtnId: "new-01-save-btn",
+    clearBtnId: "new-01-clear-btn",
+    imgId: "new-01-preview",
+    emptyId: "new-01-empty"
+  },
+  new_02: {
+    label: "NEW-02",
+    settingKey: "new_02_url",
+    fileId: "new-02-file",
+    saveBtnId: "new-02-save-btn",
+    clearBtnId: "new-02-clear-btn",
+    imgId: "new-02-preview",
+    emptyId: "new-02-empty"
+  }
+};
+
 let allProducts = [];
 let activeFilter = "all";
 let storeOpen = true;
 let lookbookPhotos = [];
+let bannerUrls = { hero_01: "", new_01: "", new_02: "" };
 let selectedColors = new Set();
 
 function showToast(msg) {
@@ -105,7 +136,7 @@ function switchTab(tab) {
   if (tab === "orders") loadOrders();
 }
 
-// ---------------- SETTINGS (STORE OPEN/CLOSED + LOOKBOOK) ----------------
+// ---------------- SETTINGS (STORE + BANNERS + LOOKBOOK) ----------------
 function renderStoreToggle() {
   const dot = document.getElementById("store-toggle-dot");
   const text = document.getElementById("store-toggle-text");
@@ -120,6 +151,92 @@ function renderStoreToggle() {
   }
 }
 
+function renderAllBanners() {
+  Object.entries(BANNER_SLOTS).forEach(([key, cfg]) => {
+    const img = document.getElementById(cfg.imgId);
+    const empty = document.getElementById(cfg.emptyId);
+    const url = bannerUrls[key] || "";
+    if (!img || !empty) return;
+    if (url) {
+      img.src = url;
+      img.classList.remove("hidden");
+      empty.classList.add("hidden");
+    } else {
+      img.src = "";
+      img.classList.add("hidden");
+      empty.classList.remove("hidden");
+    }
+  });
+}
+
+async function saveBannerSlot(slotKey) {
+  const cfg = BANNER_SLOTS[slotKey];
+  if (!cfg) return;
+
+  const fileInput = document.getElementById(cfg.fileId);
+  const btn = document.getElementById(cfg.saveBtnId);
+
+  if (!fileInput?.files?.length) {
+    showToast(`اختار صورة لـ ${cfg.label} الأول`);
+    return;
+  }
+
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = "Saving...";
+  }
+
+  try {
+    const fd = new FormData();
+    fd.append("file", fileInput.files[0]);
+    fd.append("id", `${cfg.label}-${Date.now()}`);
+
+    const upRes = await adminFetch("/api/upload", { method: "POST", body: fd });
+    const upData = await upRes.json();
+    if (!upRes.ok || !upData.url) throw new Error(upData.error || "Upload failed");
+
+    const saveRes = await adminFetch("/api/settings", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ [cfg.settingKey]: upData.url })
+    });
+    const saveData = await saveRes.json();
+    if (!saveRes.ok) throw new Error(saveData.error || "Save failed");
+
+    bannerUrls[slotKey] = saveData[cfg.settingKey] || upData.url;
+    fileInput.value = "";
+    renderAllBanners();
+    showToast(`تم تحديث ${cfg.label} على موقع الزبائن`);
+  } catch (err) {
+    showToast("فشل التحديث: " + err.message);
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = `Save ${cfg.label}`;
+    }
+  }
+}
+
+async function clearBannerSlot(slotKey) {
+  const cfg = BANNER_SLOTS[slotKey];
+  if (!cfg) return;
+  if (!window.confirm(`تمسح صورة ${cfg.label} من الموقع؟`)) return;
+
+  try {
+    const res = await adminFetch("/api/settings", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ [cfg.settingKey]: "" })
+    });
+    if (!res.ok) throw new Error("Failed");
+    bannerUrls[slotKey] = "";
+    renderAllBanners();
+    showToast(`تم مسح صورة ${cfg.label}`);
+  } catch (err) {
+    showToast("حصل خطأ: " + err.message);
+  }
+}
+
 async function loadSettings() {
   try {
     const res = await fetch("/api/settings");
@@ -127,7 +244,11 @@ async function loadSettings() {
     const data = await res.json();
     storeOpen = data.store_open !== false;
     lookbookPhotos = Array.isArray(data.lookbook) ? data.lookbook : [];
+    bannerUrls.hero_01 = typeof data.hero_01_url === "string" ? data.hero_01_url : "";
+    bannerUrls.new_01 = typeof data.new_01_url === "string" ? data.new_01_url : "";
+    bannerUrls.new_02 = typeof data.new_02_url === "string" ? data.new_02_url : "";
     renderStoreToggle();
+    renderAllBanners();
     renderLookbook();
   } catch (err) {
     console.error("Failed to load settings:", err);
@@ -217,9 +338,7 @@ async function uploadLookbookPhotos() {
 
       const upRes = await adminFetch("/api/upload", { method: "POST", body: fd });
       const upData = await upRes.json();
-      if (!upRes.ok || !upData.url) {
-        throw new Error(upData.error || "Upload failed");
-      }
+      if (!upRes.ok || !upData.url) throw new Error(upData.error || "Upload failed");
       uploaded.push({ id, url: upData.url });
     }
 
@@ -355,7 +474,6 @@ function renderProducts() {
           </div>
 
           <div class="pt-3 border-t border-[#F1ECE5] flex items-center justify-between gap-2">
-            <!-- Quick Stock +/- -->
             <div class="inline-flex items-center gap-1.5 border border-[#E4DDD3] rounded-full px-2 py-0.5">
               <button type="button" onclick="adjustStock('${p.id}', -1)"
                 class="w-5 h-5 rounded-full hover:bg-[#F1ECE5] text-xs font-semibold">-</button>
@@ -708,6 +826,11 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("tab-lookbook-btn")?.addEventListener("click", () => switchTab("lookbook"));
   document.getElementById("tab-orders-btn")?.addEventListener("click", () => switchTab("orders"));
 
+  Object.entries(BANNER_SLOTS).forEach(([key, cfg]) => {
+    document.getElementById(cfg.saveBtnId)?.addEventListener("click", () => saveBannerSlot(key));
+    document.getElementById(cfg.clearBtnId)?.addEventListener("click", () => clearBannerSlot(key));
+  });
+
   document.getElementById("add-product-btn")?.addEventListener("click", () => openProductModal(null));
   document.getElementById("close-modal-btn")?.addEventListener("click", closeProductModal);
   document.getElementById("cancel-modal-btn")?.addEventListener("click", closeProductModal);
@@ -716,7 +839,6 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("lookbook-upload-btn")?.addEventListener("click", uploadLookbookPhotos);
   document.getElementById("orders-refresh-btn")?.addEventListener("click", loadOrders);
 
-  // Filter buttons
   document.querySelectorAll("#products-filters button[data-filter]").forEach((btn) => {
     btn.addEventListener("click", () => {
       activeFilter = btn.dataset.filter;
@@ -728,12 +850,10 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  // Best seller rank toggle
   document.getElementById("prod-is-best-seller")?.addEventListener("change", (e) => {
     document.getElementById("prod-best-seller-rank-wrap")?.classList.toggle("hidden", !e.target.checked);
   });
 
-  // Discount sync
   document.getElementById("prod-on-sale")?.addEventListener("change", (e) => {
     document.getElementById("prod-sale-fields")?.classList.toggle("hidden", !e.target.checked);
     updateSalePreview();
