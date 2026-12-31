@@ -528,9 +528,9 @@
     </section>
 
     <!-- =========================================================
-         INSTAGRAM LOOKBOOK GALLERY (LOOK-01..LOOK-06)
+         INSTAGRAM LOOKBOOK GALLERY (Managed from Owner Panel)
     ========================================================== -->
-    <section class="bg-stone border-y border-softborder py-16 sm:py-20">
+    <section id="lookbook-section" class="hidden bg-stone border-y border-softborder py-16 sm:py-20">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
           <div>
@@ -1474,6 +1474,41 @@
       refreshAllProductViews();
     }
 
+    let LIVE_LOOKBOOK = [];
+
+    function renderLookbookSection() {
+      const sec = document.getElementById('lookbook-section');
+      const gridEl = document.getElementById('lookbook-grid');
+      if (!sec || !gridEl) return;
+
+      const items = (LIVE_LOOKBOOK || []).filter((item) => item && item.url);
+      if (items.length === 0) {
+        sec.classList.add('hidden');
+        gridEl.innerHTML = '';
+        return;
+      }
+
+      sec.classList.remove('hidden');
+      gridEl.innerHTML = items
+        .map(
+          (item, idx) => `
+          <div class="relative aspect-square overflow-hidden rounded-sm group bg-card border border-softborder">
+            <a
+              href="${INSTAGRAM_URL}"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="block w-full h-full"
+            >
+              <img src="${resolveApiImageUrl(item.url)}" alt="Ortak Boutique Look ${idx + 1}" class="w-full h-full object-cover" />
+              <div class="absolute inset-0 bg-espresso/0 group-hover:bg-espresso/55 transition-colors flex items-center justify-center">
+                <span class="opacity-0 group-hover:opacity-100 text-[10px] uppercase tracking-micro text-alabaster transition-opacity">@ortak.boutique</span>
+              </div>
+            </a>
+          </div>`
+        )
+        .join('');
+    }
+
     function renderStaticSlots() {
       document.getElementById('hero-slot-bg').innerHTML = renderImageSlot(
         'HERO-01',
@@ -1494,23 +1529,7 @@
         '4:5',
         SITE_IMAGES['NEW-02']
       );
-      document.getElementById('lookbook-grid').innerHTML = LOOKBOOK_SLOTS.map(
-        (slot) => `
-          <div class="relative aspect-square overflow-hidden rounded-sm group">
-            <a
-              href="${INSTAGRAM_URL}"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="block w-full h-full"
-            >
-              ${renderImageSlot(slot.slotId, slot.label, slot.ratio, SITE_IMAGES[slot.slotId])}
-              <div class="absolute inset-0 bg-espresso/0 group-hover:bg-espresso/55 transition-colors flex items-center justify-center">
-                <span class="opacity-0 group-hover:opacity-100 text-[10px] uppercase tracking-micro text-alabaster transition-opacity">@ortak.boutique</span>
-              </div>
-            </a>
-            
-          </div>`
-      ).join('');
+      renderLookbookSection();
     }
 
     function buildProductCardHTML(p, showRankBadge = false) {
@@ -1520,8 +1539,12 @@
             ${showRankBadge && p.bestSellerRank ? `NO. ${String(p.bestSellerRank).padStart(2, '0')} &middot; ` : ''}BEST SELLER
           </span>`
         : p.isNew
-        ? `<span class="absolute top-3 left-3 z-10 bg-brass text-alabaster text-[9px] uppercase tracking-micro px-2.5 py-1 rounded-sm">NEW</span>`
+        ? `<span class="absolute top-2 left-2 sm:top-3 sm:left-3 z-10 bg-brass text-alabaster text-[8px] sm:text-[9px] uppercase tracking-micro px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-sm">NEW</span>`
         : '';
+      const saleBadge =
+        p.originalPriceEGP && p.originalPriceEGP > p.priceEGP
+          ? `<span class="absolute ${badge ? 'top-9 sm:top-10' : 'top-2 sm:top-3'} left-2 sm:left-3 z-10 bg-[#6D1D2C] text-alabaster text-[8px] sm:text-[9px] uppercase tracking-micro px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-sm">-${p.discountPercent || Math.round(((p.originalPriceEGP - p.priceEGP) / p.originalPriceEGP) * 100)}% OFF</span>`
+          : '';
       const swatches = p.colors
         .map(
           (c) =>
@@ -1534,6 +1557,7 @@
           <div class="relative aspect-[3/4] bg-stone overflow-hidden cursor-pointer" onclick="openQuickView('${p.id}')">
             ${renderImageSlot(p.slotId, p.name, '3:4', SITE_IMAGES[p.slotId])}
             ${badge}
+            ${saleBadge}
             <button
               type="button"
               aria-label="Toggle wishlist"
@@ -1557,7 +1581,11 @@
               </div>
               <h3 class="font-serif text-base sm:text-xl text-espresso mt-1 leading-snug cursor-pointer hover:text-brass transition-colors" onclick="openQuickView('${p.id}')">${p.name}</h3>
               <div class="mt-1 flex items-center flex-wrap gap-1.5 sm:gap-2">
-                <p class="text-[11px] sm:text-xs font-medium text-espresso">${formatEGP(p.priceEGP)}</p>
+                ${
+                  p.originalPriceEGP && p.originalPriceEGP > p.priceEGP
+                    ? `<p class="text-[11px] sm:text-xs font-semibold text-[#6D1D2C]">${formatEGP(p.priceEGP)}</p><span class="text-[10px] sm:text-[11px] line-through text-taupe">${formatEGP(p.originalPriceEGP)}</span>`
+                    : `<p class="text-[11px] sm:text-xs font-medium text-espresso">${formatEGP(p.priceEGP)}</p>`
+                }
                 <span class="text-[8px] sm:text-[9px] uppercase tracking-micro ${(Number(p.stock) || 0) === 0 ? 'text-red-700 font-semibold' : (Number(p.stock) || 0) <= 3 ? 'text-brass font-medium' : 'text-taupe'}">${(Number(p.stock) || 0) === 0 ? 'Out of Stock' : (Number(p.stock) || 0) <= 3 ? `Only ${p.stock} left` : `${p.stock} in stock`}</span>
               </div>
             </div>
@@ -1590,7 +1618,7 @@
     }
 
     function renderNewCollection() {
-      const list = PRODUCTS.filter((p) => p.isNew).slice(0, 4);
+      const list = PRODUCTS.filter((p) => p.isNew);
       document.getElementById('new-collection-grid').innerHTML = list
         .map((p) => buildProductCardHTML(p, false))
         .join('');
@@ -1895,7 +1923,10 @@
       document.getElementById('qv-badge').classList.toggle('hidden', !p.isBestSeller);
       document.getElementById('qv-origin').textContent = `ORTAK BOUTIQUE · Origin: ${p.origin}`;
       document.getElementById('qv-title').textContent = p.name;
-      document.getElementById('qv-price').textContent = formatEGP(p.priceEGP);
+      document.getElementById('qv-price').innerHTML =
+        p.originalPriceEGP && p.originalPriceEGP > p.priceEGP
+          ? `<span class="text-[#6D1D2C] font-semibold">${formatEGP(p.priceEGP)}</span> <span class="text-sm line-through text-taupe font-normal ml-1.5">${formatEGP(p.originalPriceEGP)}</span>`
+          : formatEGP(p.priceEGP);
       const qvStockEl = document.getElementById('qv-stock');
       const avail = Math.max(0, Math.floor(Number(p.stock) || 0));
       if (qvStockEl) {
@@ -2350,12 +2381,58 @@
     renderCartDrawer();
 
     // =========================================================================
-    // LIVE CLOUDFLARE D1 + R2 CATALOG SYNC (ortakboutiqe1n.pages.dev)
+    // LIVE CLOUDFLARE D1 + R2 CATALOG SYNC, LOOKBOOK & STORE OPEN/CLOSE GATE
     // =========================================================================
     const ORTAK_API_BASE =
       window.location.hostname === 'ortakboutiqe1n.pages.dev'
         ? ''
         : 'https://ortakboutiqe1n.pages.dev';
+
+    function showStoreClosedScreen(message) {
+      if (document.getElementById('ortak-closed-overlay')) return;
+      const overlay = document.createElement('div');
+      overlay.id = 'ortak-closed-overlay';
+      overlay.style.cssText =
+        'position:fixed;inset:0;z-index:99999;background:#FAF8F5;color:#231F1C;display:flex;align-items:center;justify-content:center;padding:2rem;text-align:center;font-family:Inter,system-ui,sans-serif;';
+      const safeMsg = String(
+        message || 'We are curating our next drop. Follow @ortak.boutique on Instagram for launch updates.'
+      )
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+      overlay.innerHTML = `
+        <div style="max-width:460px;padding:2.5rem 2rem;background:#FFFFFF;border:1px solid #E4DDD3;border-radius:4px;">
+          <p style="font-size:10px;letter-spacing:0.24em;text-transform:uppercase;color:#B09464;margin-bottom:0.75rem;">ORTAK BOUTIQUE</p>
+          <h1 style="font-family:'Cormorant Garamond',Georgia,serif;font-size:2.2rem;font-weight:600;color:#231F1C;margin:0 0 1rem;">We'll Be Back Soon</h1>
+          <p style="font-size:0.9rem;line-height:1.65;color:#7D7166;margin:0 0 1.75rem;">${safeMsg}</p>
+          <a href="${INSTAGRAM_URL}" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:0.75rem 1.75rem;background:#231F1C;color:#FAF8F5;font-size:11px;letter-spacing:0.18em;text-transform:uppercase;text-decoration:none;border-radius:2px;">Follow @ortak.boutique</a>
+        </div>
+      `;
+      document.body.appendChild(overlay);
+      document.body.style.overflow = 'hidden';
+    }
+
+    async function syncStoreSettingsFromAPI() {
+      try {
+        const res = await fetch(`${ORTAK_API_BASE}/api/settings`, {
+          method: 'GET',
+          headers: { Accept: 'application/json' },
+          cache: 'no-store',
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data && data.store_open === false) {
+          showStoreClosedScreen(data.closed_message);
+          return;
+        }
+        if (data && Array.isArray(data.lookbook)) {
+          LIVE_LOOKBOOK = data.lookbook;
+          renderLookbookSection();
+        }
+      } catch (err) {
+        console.warn('Ortak settings sync skipped:', err);
+      }
+    }
 
     function normalizeApiOrigin(rawOrigin, fallback = 'Turkey') {
       const val = String(rawOrigin || '').trim().toLowerCase();
@@ -2425,6 +2502,27 @@
       return ORTAK_API_BASE + '/' + u;
     }
 
+    function isApiTruthy(v) {
+      return v === true || v === 1 || v === '1' || v === 'true';
+    }
+
+    function computeApiPricing(row) {
+      const orig = Number(row.price ?? row.priceEGP ?? 0);
+      const basePrice = !Number.isNaN(orig) && orig >= 0 ? orig : 0;
+      const rawSale = Number(row.sale_price || 0);
+      const rawPct = Number(row.discount_percent || 0);
+
+      if (basePrice > 0 && rawSale > 0 && rawSale < basePrice) {
+        const pct = rawPct > 0 && rawPct < 100 ? Math.round(rawPct) : Math.round(((basePrice - rawSale) / basePrice) * 100);
+        return { priceEGP: Math.round(rawSale), originalPriceEGP: basePrice, discountPercent: pct };
+      }
+      if (basePrice > 0 && rawPct > 0 && rawPct < 100) {
+        const sale = Math.round(basePrice * (1 - rawPct / 100));
+        return { priceEGP: sale, originalPriceEGP: basePrice, discountPercent: Math.round(rawPct) };
+      }
+      return { priceEGP: basePrice, originalPriceEGP: null, discountPercent: null };
+    }
+
     async function syncLiveProductsFromAPI() {
       try {
         const res = await fetch(`${ORTAK_API_BASE}/api/products`, {
@@ -2440,68 +2538,54 @@
           ? payload.products
           : Array.isArray(payload && payload.results)
           ? payload.results
-          : null;
-        if (!rows || rows.length === 0) return;
+          : [];
 
-        let changed = false;
+        PRODUCTS.length = 0;
 
         rows.forEach((row) => {
           const apiId = String(row.id || '').trim();
           if (!apiId) return;
 
-          const existing = PRODUCTS.find(
-            (p) =>
-              p.slotId.toLowerCase() === apiId.toLowerCase() ||
-              p.id.toLowerCase() === apiId.toLowerCase()
-          );
-
-          const imgUrl = resolveApiImageUrl(row.image_url || row.imageUrl || row.image);
-          const parsedPrice = Number(row.price ?? row.priceEGP);
+          const origin = normalizeApiOrigin(row.origin, 'Turkey');
+          const pricing = computeApiPricing(row);
           const parsedStock = Number(row.stock);
+          const isBest = isApiTruthy(row.is_best_seller);
+          const isNew = Object.prototype.hasOwnProperty.call(row, 'is_new')
+            ? isApiTruthy(row.is_new)
+            : false;
 
-          if (existing) {
-            if (row.name && String(row.name).trim()) existing.name = String(row.name).trim();
-            if (row.category) existing.category = normalizeApiCategory(row.category, existing.category);
-            if (row.origin) existing.origin = normalizeApiOrigin(row.origin, existing.origin);
-            if (!Number.isNaN(parsedPrice) && parsedPrice >= 0) existing.priceEGP = parsedPrice;
-            if (!Number.isNaN(parsedStock) && parsedStock >= 0) existing.stock = Math.floor(parsedStock);
-            if (row.description || row.desc) existing.desc = String(row.description || row.desc).trim();
-            if (row.colors) existing.colors = normalizeApiColors(row.colors, existing.colors);
-            if (imgUrl) SITE_IMAGES[existing.slotId] = imgUrl;
-            changed = true;
-          } else {
-            const origin = normalizeApiOrigin(row.origin, 'Turkey');
-            const newProd = {
-              id: apiId,
-              slotId: apiId,
-              name: String(row.name || apiId).trim(),
-              category: normalizeApiCategory(row.category, 'jackets'),
-              origin,
-              priceEGP: !Number.isNaN(parsedPrice) && parsedPrice >= 0 ? parsedPrice : 0,
-              stock: !Number.isNaN(parsedStock) && parsedStock >= 0 ? Math.floor(parsedStock) : 10,
-              isBestSeller: Number(row.is_best_seller) === 1 || row.is_best_seller === true,
-              bestSellerRank: null,
-              isNew: true,
-              sizes: ['One Size'],
-              fabric: `Curated from ${origin} · One Size`,
-              desc: String(row.description || row.desc || `One Size — curated from ${origin}`).trim(),
-              colors: normalizeApiColors(row.colors, [{ name: 'Black', hex: '#1A1A1A' }]),
-            };
-            PRODUCTS.unshift(newProd);
-            if (imgUrl) SITE_IMAGES[apiId] = imgUrl;
-            changed = true;
-          }
+          const prod = {
+            id: apiId,
+            slotId: apiId,
+            name: String(row.name || apiId).trim(),
+            category: normalizeApiCategory(row.category, 'jackets'),
+            origin,
+            priceEGP: pricing.priceEGP,
+            originalPriceEGP: pricing.originalPriceEGP,
+            discountPercent: pricing.discountPercent,
+            stock: !Number.isNaN(parsedStock) && parsedStock >= 0 ? Math.floor(parsedStock) : 10,
+            isBestSeller: isBest,
+            bestSellerRank: isBest ? (Number(row.best_seller_rank) || 99) : null,
+            isNew,
+            sizes: ['One Size'],
+            fabric: String(row.fabric || `Curated from ${origin} · One Size`).trim(),
+            desc: String(row.description || row.desc || `One Size — curated from ${origin}`).trim(),
+            colors: normalizeApiColors(row.colors, [{ name: 'Black', hex: '#1A1A1A' }]),
+          };
+
+          PRODUCTS.push(prod);
+          const imgUrl = resolveApiImageUrl(row.image_url || row.imageUrl || row.image);
+          if (imgUrl) SITE_IMAGES[apiId] = imgUrl;
         });
 
-        if (changed) {
-          renderAllGrids();
-          renderCartDrawer();
-          updateBadges();
-        }
+        renderAllGrids();
+        renderCartDrawer();
+        updateBadges();
       } catch (err) {
-        console.warn('Ortak live API sync skipped (using embedded catalog):', err);
+        console.warn('Ortak live API sync skipped:', err);
       }
     }
 
+    syncStoreSettingsFromAPI();
     syncLiveProductsFromAPI();
   </script></body></html>
