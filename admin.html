@@ -43,4 +43,325 @@
       padding: 0.7rem 0.85rem; font-size: 0.85rem;
     }
     .order-item-row {
-      display: flex; justify-content: space-between
+      display: flex; justify-content: space-between; gap: 0.75rem;
+      padding: 0.25rem 0;
+    }
+    .order-totals {
+      display: flex; flex-wrap: wrap; justify-content: space-between;
+      align-items: center; gap: 0.75rem;
+      padding-top: 0.5rem; border-top: 1px solid #E4DDD3;
+      font-size: 0.9rem;
+    }
+    .order-status-select {
+      padding: 0.4rem 0.65rem; border: 1px solid #E4DDD3;
+      border-radius: 4px; background: #FAF8F5; color: #231F1C;
+      font-size: 0.82rem; font-family: inherit;
+    }
+    .flags-group {
+      display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center;
+      padding: 0.65rem 0.75rem; background: #FAF8F5;
+      border: 1px solid #E4DDD3; border-radius: 4px;
+    }
+    .flag-toggle {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      font-size: 0.85rem; color: #231F1C; cursor: pointer;
+      user-select: none; margin: 0;
+    }
+    .flag-toggle input[type="checkbox"] {
+      width: 1rem; height: 1rem; accent-color: #B09464; cursor: pointer;
+    }
+    .rank-inline {
+      display: none; align-items: center; gap: 0.45rem;
+      margin-top: 0.55rem; font-size: 0.82rem; color: #7D7166;
+    }
+    .rank-inline.visible { display: flex; }
+    .rank-inline input {
+      width: 84px; padding: 0.35rem 0.5rem;
+      border: 1px solid #E4DDD3; border-radius: 4px;
+      background: #FFFFFF; color: #231F1C; text-align: center;
+    }
+    .discount-panel {
+      display: none; flex-direction: column; gap: 0.5rem;
+      margin-top: 0.55rem; padding: 0.65rem 0.75rem;
+      background: #FAF8F5; border: 1px solid #E4DDD3; border-radius: 4px;
+    }
+    .discount-panel.visible { display: flex; }
+    .discount-inputs {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem;
+    }
+    .discount-inputs label {
+      display: block; font-size: 0.76rem; color: #7D7166; margin-bottom: 0.25rem;
+    }
+    .discount-inputs input {
+      width: 100%; padding: 0.4rem 0.55rem;
+      border: 1px solid #E4DDD3; border-radius: 4px;
+      background: #FFFFFF; color: #231F1C; font-size: 0.85rem;
+    }
+    .discount-preview {
+      font-size: 0.78rem; color: #6D1D2C; font-weight: 500;
+    }
+    .badge-row {
+      display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0.35rem 0;
+    }
+    .merch-badge {
+      display: inline-block; padding: 0.15rem 0.45rem;
+      border-radius: 3px; font-size: 0.68rem; font-weight: 600;
+      letter-spacing: 0.06em; text-transform: uppercase;
+    }
+    .merch-badge.new { background: #231F1C; color: #FAF8F5; }
+    .merch-badge.bestseller { background: #B09464; color: #FAF8F5; }
+    .merch-badge.sale { background: #6D1D2C; color: #FAF8F5; }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="brand">Ortak Boutique</div>
+    <div class="owner-tabs">
+      <button class="btn btn-outline active" id="tab-products-btn" type="button">Products</button>
+      <button class="btn btn-outline" id="tab-orders-btn" type="button">
+        Orders <span id="orders-badge" class="tab-badge" style="display:none;">0</span>
+      </button>
+      <button class="btn" id="open-modal-btn" type="button">+ Add Piece</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- PRODUCTS VIEW -->
+    <div id="products-view">
+      <div class="filters">
+        <button class="filter-btn active" data-filter="All">All</button>
+        <button class="filter-btn" data-filter="Jackets">Jackets</button>
+        <button class="filter-btn" data-filter="Tops">Tops</button>
+        <button class="filter-btn" data-filter="Sets">Sets</button>
+        <button class="filter-btn" data-filter="New">New</button>
+        <button class="filter-btn" data-filter="Best Sellers">Best Sellers</button>
+        <button class="filter-btn" data-filter="On Sale">On Sale</button>
+      </div>
+
+      <div id="status-msg" style="margin-bottom: 1rem; color: #7D7166; font-size: 0.9rem;"></div>
+      <section class="grid" id="products-grid"></section>
+    </div>
+
+    <!-- ORDERS VIEW -->
+    <div id="orders-view" style="display: none;">
+      <div class="orders-toolbar">
+        <div style="font-size: 0.9rem; color: #7D7166;" id="orders-status-msg"></div>
+        <button class="btn btn-outline" id="refresh-orders-btn" type="button">Refresh Orders</button>
+      </div>
+      <section class="orders-list" id="orders-list"></section>
+    </div>
+  </main>
+
+  <!-- Add / Edit Modal -->
+  <div class="modal" id="product-modal">
+    <div class="modal-box">
+      <h2 id="modal-title">Add / Edit Product</h2>
+      <form id="product-form">
+        <div class="field">
+          <label for="prod-id">Product ID (e.g. PROD-01)</label>
+          <input type="text" id="prod-id" required placeholder="PROD-01" />
+        </div>
+        <div class="field">
+          <label for="prod-name">Name</label>
+          <input type="text" id="prod-name" required placeholder="Turkish Tweed Jacket" />
+        </div>
+        <div class="field">
+          <label for="prod-category">Category</label>
+          <select id="prod-category">
+            <option value="Jackets">Jackets</option>
+            <option value="Tops">Tops</option>
+            <option value="Sets">Sets</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="prod-origin">Origin</label>
+          <select id="prod-origin">
+            <option value="India">India</option>
+            <option value="China">China</option>
+            <option value="Turkey">Turkey</option>
+            <option value="Italy">Italy</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="prod-price">Original Price (EGP)</label>
+          <input type="number" id="prod-price" required min="0" placeholder="2800" />
+        </div>
+        <div class="field">
+          <label for="prod-stock">Pieces Available (Stock)</label>
+          <div style="display:flex; align-items:center; gap:0.5rem;">
+            <button type="button" class="btn btn-outline" id="stock-dec" onclick="const el=document.getElementById('prod-stock'); el.value=Math.max(0,(parseInt(el.value,10)||0)-1);">-</button>
+            <input type="number" id="prod-stock" required min="0" value="10" style="text-align:center;" />
+            <button type="button" class="btn btn-outline" id="stock-inc" onclick="const el=document.getElementById('prod-stock'); el.value=(parseInt(el.value,10)||0)+1;">+</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Storefront Badges &amp; Discount</label>
+          <div class="flags-group">
+            <label class="flag-toggle">
+              <input type="checkbox" id="prod-is-new" name="prod-is-new" />
+              <span>New Collection</span>
+            </label>
+            <label class="flag-toggle">
+              <input type="checkbox" id="prod-is-bestseller" name="prod-is-bestseller" />
+              <span>Best Seller</span>
+            </label>
+            <label class="flag-toggle">
+              <input type="checkbox" id="prod-has-discount" name="prod-has-discount" />
+              <span>On Sale / Discount</span>
+            </label>
+          </div>
+
+          <div class="rank-inline" id="bestseller-rank-wrap">
+            <label for="prod-bestseller-rank" style="margin:0;">Best Seller Rank (#1 = first):</label>
+            <input type="number" id="prod-bestseller-rank" min="1" max="99" placeholder="1" />
+          </div>
+
+          <div class="discount-panel" id="discount-panel">
+            <div class="discount-inputs">
+              <div>
+                <label for="prod-discount-percent">Discount (%)</label>
+                <input type="number" id="prod-discount-percent" min="1" max="99" placeholder="20" />
+              </div>
+              <div>
+                <label for="prod-sale-price">Sale Price (EGP)</label>
+                <input type="number" id="prod-sale-price" min="0" placeholder="2240" />
+              </div>
+            </div>
+            <div class="discount-preview" id="discount-preview"></div>
+          </div>
+        </div>
+        <div class="field">
+          <label>Colors</label>
+          <div id="prod-colors" style="display:flex; flex-wrap:wrap; gap:0.5rem;">
+            <label style="display:inline-flex; align-items:center; gap:0.3rem;"><input type="checkbox" name="prod-color" value="Black" /> Black</label>
+            <label style="display:inline-flex; align-items:center; gap:0.3rem;"><input type="checkbox" name="prod-color" value="White" /> White</label>
+            <label style="display:inline-flex; align-items:center; gap:0.3rem;"><input type="checkbox" name="prod-color" value="Brown" /> Brown</label>
+            <label style="display:inline-flex; align-items:center; gap:0.3rem;"><input type="checkbox" name="prod-color" value="Jeans" /> Jeans</label>
+            <label style="display:inline-flex; align-items:center; gap:0.3rem;"><input type="checkbox" name="prod-color" value="Burgundy" /> Burgundy</label>
+            <label style="display:inline-flex; align-items:center; gap:0.3rem;"><input type="checkbox" name="prod-color" value="Beige" /> Beige</label>
+            <label style="display:inline-flex; align-items:center; gap:0.3rem;"><input type="checkbox" name="prod-color" value="Grey" /> Grey</label>
+            <label style="display:inline-flex; align-items:center; gap:0.3rem;"><input type="checkbox" name="prod-color" value="Baby blue" /> Baby blue</label>
+          </div>
+        </div>
+        <div class="field">
+          <label for="prod-fabric">Fabric &amp; Care (Optional)</label>
+          <input type="text" id="prod-fabric" placeholder="Structured Turkish crepe blend · Dry clean" />
+        </div>
+        <div class="field">
+          <label for="prod-desc">Description</label>
+          <textarea id="prod-desc" rows="2" placeholder="One Size — curated from Turkey"></textarea>
+        </div>
+        <div class="field">
+          <label for="prod-image">Product Image (Uploads to Cloudflare R2)</label>
+          <input type="file" id="prod-image" accept="image/*" />
+        </div>
+        <div style="display:flex; gap:0.5rem; margin-top:1.25rem;">
+          <button type="submit" class="btn" id="save-btn">Save</button>
+          <button type="button" class="btn btn-outline" id="close-modal-btn">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const priceInput = document.getElementById('prod-price');
+      const bsCheckbox = document.getElementById('prod-is-bestseller');
+      const rankWrap = document.getElementById('bestseller-rank-wrap');
+      const rankInput = document.getElementById('prod-bestseller-rank');
+
+      const discCheckbox = document.getElementById('prod-has-discount');
+      const discPanel = document.getElementById('discount-panel');
+      const discPercentInput = document.getElementById('prod-discount-percent');
+      const salePriceInput = document.getElementById('prod-sale-price');
+      const discPreview = document.getElementById('discount-preview');
+
+      function updateDiscountPreview() {
+        if (!discPreview) return;
+        const orig = Number(priceInput && priceInput.value);
+        const sale = Number(salePriceInput && salePriceInput.value);
+        const pct = Number(discPercentInput && discPercentInput.value);
+        if (discCheckbox && discCheckbox.checked && orig > 0 && sale > 0 && sale < orig) {
+          const shownPct = pct > 0 ? pct : Math.round(((orig - sale) / orig) * 100);
+          discPreview.textContent = `Save ${shownPct}% — EGP ${sale.toLocaleString()} (was EGP ${orig.toLocaleString()})`;
+        } else if (discCheckbox && discCheckbox.checked && orig > 0 && sale >= orig) {
+          discPreview.textContent = 'Sale price must be lower than the original price.';
+        } else {
+          discPreview.textContent = '';
+        }
+      }
+
+      function syncRankVisibility() {
+        if (!bsCheckbox || !rankWrap) return;
+        const checked = bsCheckbox.checked;
+        rankWrap.classList.toggle('visible', checked);
+        if (!checked && rankInput) rankInput.value = '';
+      }
+
+      function syncDiscountVisibility() {
+        if (!discCheckbox || !discPanel) return;
+        const checked = discCheckbox.checked;
+        discPanel.classList.toggle('visible', checked);
+        if (!checked) {
+          if (discPercentInput) discPercentInput.value = '';
+          if (salePriceInput) salePriceInput.value = '';
+        }
+        updateDiscountPreview();
+      }
+
+      if (bsCheckbox) {
+        bsCheckbox.addEventListener('change', syncRankVisibility);
+      }
+
+      if (discCheckbox) {
+        discCheckbox.addEventListener('change', syncDiscountVisibility);
+      }
+
+      if (discPercentInput) {
+        discPercentInput.addEventListener('input', () => {
+          const orig = Number(priceInput && priceInput.value);
+          const pct = Number(discPercentInput.value);
+          if (orig > 0 && pct > 0 && pct < 100 && salePriceInput) {
+            salePriceInput.value = Math.round(orig * (1 - pct / 100));
+          }
+          updateDiscountPreview();
+        });
+      }
+
+      if (salePriceInput) {
+        salePriceInput.addEventListener('input', () => {
+          const orig = Number(priceInput && priceInput.value);
+          const sale = Number(salePriceInput.value);
+          if (orig > 0 && sale > 0 && sale < orig && discPercentInput) {
+            discPercentInput.value = Math.round(((orig - sale) / orig) * 100);
+          } else if (discPercentInput && (!sale || sale >= orig)) {
+            discPercentInput.value = '';
+          }
+          updateDiscountPreview();
+        });
+      }
+
+      if (priceInput) {
+        priceInput.addEventListener('input', () => {
+          const orig = Number(priceInput.value);
+          const pct = Number(discPercentInput && discPercentInput.value);
+          if (discCheckbox && discCheckbox.checked && orig > 0 && pct > 0 && pct < 100 && salePriceInput) {
+            salePriceInput.value = Math.round(orig * (1 - pct / 100));
+          }
+          updateDiscountPreview();
+        });
+      }
+
+      window.syncOwnerFlagsUI = function () {
+        syncRankVisibility();
+        syncDiscountVisibility();
+      };
+      window.syncBestSellerRankUI = syncRankVisibility;
+
+      syncRankVisibility();
+      syncDiscountVisibility();
+    })();
+  </script>
+  <script src="app.js"></script>
+</body>
+</html>
